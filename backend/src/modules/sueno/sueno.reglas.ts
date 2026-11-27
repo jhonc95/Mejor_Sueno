@@ -37,6 +37,14 @@ export function calcularPorcentajeCalidad(calidades: Calidad[]): number {
   return Math.round(total / calidades.length);
 }
 
+export function obtenerEtiquetaCalidad(porcentaje: number): Calidad | "Sin datos" {
+  if (porcentaje <= 0) return "Sin datos";
+  if (porcentaje >= 88) return "Excelente";
+  if (porcentaje >= 63) return "Buena";
+  if (porcentaje >= 38) return "Regular";
+  return "Mala";
+}
+
 /**
  * RN-06: Evalúa el cumplimiento frente a la meta diaria en horas (por defecto 8h).
  */

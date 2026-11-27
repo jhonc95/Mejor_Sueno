@@ -4,6 +4,9 @@ import express from "express";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { dashboardRouter, estadisticasRouter } from "./modules/estadisticas/estadisticas.routes.js";
+import { metasRouter, perfilRouter } from "./modules/perfil/perfil.routes.js";
+import { suenoRouter } from "./modules/sueno/sueno.routes.js";
 
 export const app = express();
 
@@ -21,6 +24,11 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/perfil", perfilRouter);
+app.use("/api/metas", metasRouter);
+app.use("/api/sueno", suenoRouter);
+app.use("/api/dashboard", dashboardRouter);
+app.use("/api/estadisticas", estadisticasRouter);
 
 app.use((_req, res) => {
   res.status(404).json({

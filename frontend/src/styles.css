@@ -662,3 +662,9 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 @media (min-width: 900px) { .nav-principal a.activo { background: var(--color-apoyo); } }
 .alerta-error { margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: #FEF2F2; color: var(--color-error); border: 1px solid #FECACA; font-size: 0.84rem; font-weight: 500; }
 .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.fila-entre { justify-content: space-between; flex-wrap: wrap; }
+.fila-izq { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.acciones-fila { display: flex; gap: 8px; flex-shrink: 0; }
+.filtro-periodo { margin-left: auto; display: flex; gap: 8px; }
+.grafico-scroll { overflow-x: auto; padding-bottom: 6px; }
+.grafico-scroll .barra-col { min-width: 24px; }

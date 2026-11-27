@@ -5,9 +5,12 @@ import {
   calcularPorcentajeCalidad,
   evaluarCumplimientoMeta,
   formatearDuracion,
+  obtenerEtiquetaCalidad,
 } from "../src/modules/sueno/sueno.reglas.js";
+import { registroSuenoSchema } from "../src/modules/sueno/sueno.schema.js";
+import { metaSuenoSchema } from "../src/modules/perfil/perfil.schema.js";
 
-describe("Reglas de negocio de sueño", () => {
+describe("Reglas de negocio de sueño y validaciones Zod", () => {
   it("calcula duración cuando la sesión cruza la medianoche (CP-06)", () => {
     const minutos = calcularDuracionMinutos("23:10", "06:30");
     assert.equal(minutos, 440);
@@ -18,7 +21,7 @@ describe("Reglas de negocio de sueño", () => {
     assert.equal(calcularDuracionMinutos("14:00", "14:45"), 45);
   });
 
-  it("calcula porcentaje de calidad promedio según RN-05", () => {
+  it("calcula porcentaje y etiqueta de calidad según RN-05 (CP-09)", () => {
     const calidad = calcularPorcentajeCalidad([
       "Excelente",
       "Excelente",
@@ -29,11 +32,29 @@ describe("Reglas de negocio de sueño", () => {
       "Buena",
     ]);
     assert.equal(calidad, 79);
+    assert.equal(obtenerEtiquetaCalidad(calidad), "Buena");
   });
 
   it("evalúa cumplimiento de meta diaria (CP-08)", () => {
     const resultado = evaluarCumplimientoMeta(495, 8);
     assert.equal(resultado.meta_cumplida, true);
     assert.equal(resultado.porcentaje_meta, 103.1);
+  });
+
+  it("rechaza frecuencia cardíaca fuera de 30–220 lpm (CP-07)", () => {
+    const res = registroSuenoSchema.safeParse({
+      fecha: "2026-09-11",
+      hora_dormir: "23:10",
+      hora_despertar: "06:30",
+      frecuencia_cardiaca: 15,
+      calidad_sueno: "Buena",
+    });
+    assert.equal(res.success, false);
+  });
+
+  it("rechaza metas fuera del rango 4–12 horas (HU-05)", () => {
+    assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 3 }).success, false);
+    assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 14 }).success, false);
+    assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 8 }).success, true);
   });
 });

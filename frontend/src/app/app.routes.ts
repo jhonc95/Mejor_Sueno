@@ -49,22 +49,14 @@ export const routes: Routes = [
       {
         path: 'registro',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Registro de sueño',
-          sprint: 'Sprint 2',
-          descripcion: 'Formulario de sesiones de sueño, cálculo de duración y gestión del historial.',
-        },
+          import('./features/registro/registro.component').then((m) => m.RegistroComponent),
       },
       {
         path: 'estadisticas',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Estadísticas',
-          sprint: 'Sprint 2',
-          descripcion: 'Indicadores de 7 y 30 días, gráfico de barras semanal y anillo de calidad.',
-        },
+          import('./features/estadisticas/estadisticas.component').then(
+            (m) => m.EstadisticasComponent,
+          ),
       },
       {
         path: 'alarmas',

@@ -78,6 +78,10 @@ export class AuthService {
     }
   }
 
+  actualizarUsuarioLocal(usuario: Usuario): void {
+    this._usuario.set(usuario);
+  }
+
   extraerMensajeError(err: unknown, respaldo = 'No se pudo completar la operación.'): string {
     if (err instanceof HttpErrorResponse) {
       const cuerpo = err.error as Partial<RespuestaApi<unknown>> | undefined;
