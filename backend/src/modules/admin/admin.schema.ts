@@ -21,5 +21,24 @@ export const novedadAdminSchema = z
   })
   .strict();
 
+export const filtroUsuariosSchema = z.object({
+  q: z.string().trim().max(120).optional(),
+  estado: z.enum(["activo", "inactivo"]).optional(),
+  rol: z.enum(["usuario", "admin"]).optional(),
+});
+
+export const estadoUsuarioSchema = z
+  .object({
+    estado: z.enum(["activo", "inactivo"]),
+  })
+  .strict();
+
+export const rolUsuarioSchema = z
+  .object({
+    rol: z.enum(["usuario", "admin"]),
+  })
+  .strict();
+
 export type RecomendacionAdminInput = z.infer<typeof recomendacionAdminSchema>;
 export type NovedadAdminInput = z.infer<typeof novedadAdminSchema>;
+export type FiltroUsuariosInput = z.infer<typeof filtroUsuariosSchema>;

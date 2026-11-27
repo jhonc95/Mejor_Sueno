@@ -115,12 +115,7 @@ export const routes: Routes = [
         path: 'admin/usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Gestión de usuarios',
-          sprint: 'Sprint 4',
-          descripcion: 'Búsqueda de usuarios, activación/inactivación de cuentas y cambio de roles.',
-        },
+          import('./features/admin/admin-usuarios.component').then((m) => m.AdminUsuariosComponent),
       },
     ],
   },

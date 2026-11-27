@@ -7,9 +7,9 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import type { MetaSueno } from '../../core/models';
+import type { DispositivoWearable, MetaSueno, ProveedorWearable } from '../../core/models';
 import { SuenoService } from '../../core/sueno.service';
 
 type PanelActivo = 'ninguno' | 'perfil' | 'meta' | 'contrasena';
@@ -159,6 +159,58 @@ function coincidirNuevasClaves(group: AbstractControl): ValidationErrors | null 
         </section>
       }
 
+      <section class="seccion-espaciada" aria-labelledby="titulo-wearables">
+        <h2 id="titulo-wearables" class="titulo-seccion">Dispositivos wearables</h2>
+        <ul class="lista-sesiones">
+          @for (d of wearables(); track d.proveedor) {
+            <li class="fila fila-entre">
+              <div>
+                <p class="fila-titulo">
+                  {{ d.nombre }}
+                  <span class="insignia" [class.exito]="d.estado === 'conectado'" style="margin-left: 6px;">
+                    {{ d.estado }}
+                  </span>
+                </p>
+                <p class="fila-subtitulo">
+                  @if (d.ultima_sincronizacion) {
+                    Última sincronización: {{ d.ultima_sincronizacion | date: 'dd/MM/yyyy, h:mm a' }}
+                  } @else {
+                    Sin sincronizaciones aún ({{ d.modo }})
+                  }
+                </p>
+              </div>
+              <div class="acciones-fila">
+                @if (d.estado === 'conectado') {
+                  <button
+                    class="btn btn-primario btn-pequeno"
+                    type="button"
+                    [disabled]="sincronizando()"
+                    (click)="sincronizar(d.proveedor)"
+                  >
+                    {{ sincronizando() ? 'Sincronizando...' : 'Sincronizar' }}
+                  </button>
+                  <button
+                    class="btn btn-peligro btn-pequeno"
+                    type="button"
+                    (click)="desconectar(d.proveedor)"
+                  >
+                    Desconectar
+                  </button>
+                } @else {
+                  <button
+                    class="btn btn-secundario btn-pequeno"
+                    type="button"
+                    (click)="conectar(d.proveedor)"
+                  >
+                    Conectar
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
       <section class="seccion-espaciada" aria-labelledby="titulo-mas-opciones">
         <h2 id="titulo-mas-opciones" class="titulo-seccion">Más opciones</h2>
         <nav aria-label="Accesos adicionales">
@@ -202,13 +254,16 @@ function coincidirNuevasClaves(group: AbstractControl): ValidationErrors | null 
 })
 export class PerfilComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute);
   protected readonly auth = inject(AuthService);
   private readonly suenoService = inject(SuenoService);
 
   protected readonly panel = signal<PanelActivo>('ninguno');
   protected readonly guardando = signal(false);
+  protected readonly sincronizando = signal(false);
   protected readonly error = signal('');
   protected readonly mensajeOk = signal('');
+  protected readonly wearables = signal<DispositivoWearable[]>([]);
   protected readonly meta = signal<MetaSueno>({
     id: null,
     horas_objetivo: 8,
@@ -238,10 +293,70 @@ export class PerfilComponent implements OnInit {
   );
 
   async ngOnInit(): Promise<void> {
+    const estadoWearable = this.route.snapshot.queryParamMap.get('wearable');
+    if (estadoWearable === 'conectado') {
+      this.mensajeOk.set('Dispositivo wearable vinculado correctamente.');
+    } else if (estadoWearable === 'cancelado') {
+      this.error.set('Vinculación wearable cancelada.');
+    }
+
     try {
-      this.meta.set(await this.suenoService.obtenerMetaActiva());
+      const [meta, dispositivos] = await Promise.all([
+        this.suenoService.obtenerMetaActiva(),
+        this.suenoService.listarWearables(),
+      ]);
+      this.meta.set(meta);
+      this.wearables.set(dispositivos);
     } catch {
-      // Mantiene meta por defecto 8h si falla la carga inicial
+      // Mantiene valores por defecto si falla la carga inicial
+    }
+  }
+
+  protected async conectar(proveedor: ProveedorWearable): Promise<void> {
+    this.error.set('');
+    this.mensajeOk.set('');
+    try {
+      const res = await this.suenoService.conectarWearable(proveedor);
+      if (res.modo === 'oauth' && res.url_autorizacion) {
+        window.location.href = res.url_autorizacion;
+        return;
+      }
+      this.wearables.set(await this.suenoService.listarWearables());
+      this.mensajeOk.set('Dispositivo vinculado. Ya puedes pulsar "Sincronizar".');
+    } catch (err) {
+      this.error.set(this.auth.extraerMensajeError(err, 'No se pudo vincular el dispositivo.'));
+    }
+  }
+
+  protected async sincronizar(proveedor: ProveedorWearable): Promise<void> {
+    this.error.set('');
+    this.mensajeOk.set('');
+    this.sincronizando.set(true);
+    try {
+      const msg = await this.suenoService.sincronizarWearable(proveedor);
+      this.wearables.set(await this.suenoService.listarWearables());
+      this.mensajeOk.set(msg);
+    } catch (err) {
+      this.error.set(
+        this.auth.extraerMensajeError(
+          err,
+          'No se pudo sincronizar el dispositivo. Puedes usar el registro manual.',
+        ),
+      );
+    } finally {
+      this.sincronizando.set(false);
+    }
+  }
+
+  protected async desconectar(proveedor: ProveedorWearable): Promise<void> {
+    this.error.set('');
+    this.mensajeOk.set('');
+    try {
+      await this.suenoService.desconectarWearable(proveedor);
+      this.wearables.set(await this.suenoService.listarWearables());
+      this.mensajeOk.set('Dispositivo desconectado.');
+    } catch (err) {
+      this.error.set(this.auth.extraerMensajeError(err, 'No se pudo desconectar el dispositivo.'));
     }
   }
 

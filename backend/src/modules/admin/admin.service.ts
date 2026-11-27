@@ -3,7 +3,11 @@ import { AppError } from "../../lib/errores.js";
 import { restarDiasUtc } from "../../lib/fechas.js";
 import { prisma } from "../../lib/prisma.js";
 import { CATEGORIA_A_PRISMA, PRISMA_A_CATEGORIA } from "../contenido/contenido.routes.js";
-import type { NovedadAdminInput, RecomendacionAdminInput } from "./admin.schema.js";
+import type {
+  FiltroUsuariosInput,
+  NovedadAdminInput,
+  RecomendacionAdminInput,
+} from "./admin.schema.js";
 
 /**
  * Envía una notificación masiva a todos los usuarios activos con rol 'usuario'.
@@ -232,4 +236,99 @@ export async function eliminarNovedadAdmin(id: number): Promise<void> {
   if (res.count === 0) {
     throw new AppError(404, "Novedad no encontrada.");
   }
+}
+
+export async function listarUsuariosAdmin(filtro: FiltroUsuariosInput) {
+  const usuarios = await prisma.usuario.findMany({
+    where: {
+      ...(filtro.estado ? { estado: filtro.estado } : {}),
+      ...(filtro.rol ? { rol: { nombre: filtro.rol } } : {}),
+      ...(filtro.q
+        ? {
+            OR: [
+              { nombreCompleto: { contains: filtro.q, mode: "insensitive" } },
+              { correo: { contains: filtro.q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    },
+    include: { rol: true },
+    orderBy: [{ fechaRegistro: "desc" }, { id: "asc" }],
+  });
+
+  return usuarios.map((u) => ({
+    id: u.id,
+    nombre_completo: u.nombreCompleto,
+    correo: u.correo,
+    rol: u.rol.nombre,
+    estado: u.estado,
+    fecha_registro: u.fechaRegistro.toISOString(),
+  }));
+}
+
+export async function cambiarEstadoUsuarioAdmin(
+  adminId: number,
+  objetivoId: number,
+  estado: "activo" | "inactivo",
+) {
+  if (adminId === objetivoId && estado === "inactivo") {
+    throw new AppError(400, "No puedes desactivar tu propia cuenta administrativa.");
+  }
+
+  const existente = await prisma.usuario.findUnique({ where: { id: objetivoId } });
+  if (!existente) {
+    throw new AppError(404, "Usuario no encontrado.");
+  }
+
+  const actualizado = await prisma.usuario.update({
+    where: { id: objetivoId },
+    data: { estado },
+    include: { rol: true },
+  });
+
+  return {
+    id: actualizado.id,
+    nombre_completo: actualizado.nombreCompleto,
+    correo: actualizado.correo,
+    rol: actualizado.rol.nombre,
+    estado: actualizado.estado,
+    fecha_registro: actualizado.fechaRegistro.toISOString(),
+  };
+}
+
+export async function cambiarRolUsuarioAdmin(
+  adminId: number,
+  objetivoId: number,
+  rolNombre: "usuario" | "admin",
+) {
+  if (adminId === objetivoId && rolNombre !== "admin") {
+    throw new AppError(400, "No puedes retirar tu propio rol de administrador.");
+  }
+
+  const [existente, rol] = await Promise.all([
+    prisma.usuario.findUnique({ where: { id: objetivoId } }),
+    prisma.rol.findUnique({ where: { nombre: rolNombre } }),
+  ]);
+
+  if (!existente) {
+    throw new AppError(404, "Usuario no encontrado.");
+  }
+  if (!rol) {
+    throw new AppError(400, "Rol no válido.");
+  }
+
+  const actualizado = await prisma.usuario.update({
+    where: { id: objetivoId },
+    data: { rolId: rol.id },
+    include: { rol: true },
+  });
+
+  return {
+    id: actualizado.id,
+    nombre_completo: actualizado.nombreCompleto,
+    correo: actualizado.correo,
+    rol: actualizado.rol.nombre,
+    estado: actualizado.estado,
+    fecha_registro: actualizado.fechaRegistro.toISOString(),
+  };
 }

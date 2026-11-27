@@ -4,8 +4,10 @@ import { firstValueFrom } from 'rxjs';
 import type {
   CalidadSueno,
   DashboardDatos,
+  DispositivoWearable,
   EstadisticasDatos,
   MetaSueno,
+  ProveedorWearable,
   RegistroSueno,
   RespuestaApi,
   Usuario,
@@ -111,5 +113,35 @@ export class SuenoService {
       this.http.put<RespuestaApi<{ meta: MetaSueno }>>('/api/metas/activa', payload),
     );
     return resp.datos.meta;
+  }
+
+  async listarWearables(): Promise<DispositivoWearable[]> {
+    const resp = await firstValueFrom(
+      this.http.get<RespuestaApi<{ dispositivos: DispositivoWearable[] }>>('/api/wearables'),
+    );
+    return resp.datos.dispositivos;
+  }
+
+  async conectarWearable(proveedor: ProveedorWearable): Promise<{
+    modo: 'oauth' | 'sandbox';
+    url_autorizacion: string | null;
+  }> {
+    const resp = await firstValueFrom(
+      this.http.get<RespuestaApi<{ modo: 'oauth' | 'sandbox'; url_autorizacion: string | null }>>(
+        `/api/wearables/${proveedor}/conectar`,
+      ),
+    );
+    return resp.datos;
+  }
+
+  async sincronizarWearable(proveedor: ProveedorWearable): Promise<string> {
+    const resp = await firstValueFrom(
+      this.http.post<RespuestaApi<unknown>>(`/api/wearables/${proveedor}/sincronizar`, {}),
+    );
+    return resp.mensaje;
+  }
+
+  async desconectarWearable(proveedor: ProveedorWearable): Promise<void> {
+    await firstValueFrom(this.http.delete(`/api/wearables/${proveedor}`));
   }
 }

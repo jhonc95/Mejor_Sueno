@@ -11,6 +11,7 @@ import { dashboardRouter, estadisticasRouter } from "./modules/estadisticas/esta
 import { notificacionesRouter } from "./modules/notificaciones/notificaciones.routes.js";
 import { metasRouter, perfilRouter } from "./modules/perfil/perfil.routes.js";
 import { suenoRouter } from "./modules/sueno/sueno.routes.js";
+import { wearablesRouter } from "./modules/wearables/wearables.routes.js";
 
 export const app = express();
 
@@ -37,6 +38,7 @@ app.use("/api/alarmas", alarmasRouter);
 app.use("/api/notificaciones", notificacionesRouter);
 app.use("/api/recomendaciones", recomendacionesRouter);
 app.use("/api/novedades", novedadesRouter);
+app.use("/api/wearables", wearablesRouter);
 app.use("/api/admin", adminRouter);
 
 app.use((_req, res) => {

@@ -10,6 +10,7 @@ import type {
   Recomendacion,
   RespuestaApi,
   ResumenAdmin,
+  UsuarioAdmin,
 } from './models';
 
 export interface AlarmaPayload {
@@ -157,5 +158,39 @@ export class ContenidoService {
 
   async eliminarNovedadAdmin(id: number): Promise<void> {
     await firstValueFrom(this.http.delete(`/api/admin/novedades/${id}`));
+  }
+
+  async listarUsuariosAdmin(filtro: {
+    q?: string;
+    estado?: string;
+    rol?: string;
+  }): Promise<UsuarioAdmin[]> {
+    const params = new URLSearchParams();
+    if (filtro.q?.trim()) params.set('q', filtro.q.trim());
+    if (filtro.estado) params.set('estado', filtro.estado);
+    if (filtro.rol) params.set('rol', filtro.rol);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const resp = await firstValueFrom(
+      this.http.get<RespuestaApi<{ usuarios: UsuarioAdmin[] }>>(`/api/admin/usuarios${qs}`),
+    );
+    return resp.datos.usuarios;
+  }
+
+  async cambiarEstadoUsuario(id: number, estado: 'activo' | 'inactivo'): Promise<UsuarioAdmin> {
+    const resp = await firstValueFrom(
+      this.http.patch<RespuestaApi<{ usuario: UsuarioAdmin }>>(`/api/admin/usuarios/${id}/estado`, {
+        estado,
+      }),
+    );
+    return resp.datos.usuario;
+  }
+
+  async cambiarRolUsuario(id: number, rol: 'usuario' | 'admin'): Promise<UsuarioAdmin> {
+    const resp = await firstValueFrom(
+      this.http.patch<RespuestaApi<{ usuario: UsuarioAdmin }>>(`/api/admin/usuarios/${id}/rol`, {
+        rol,
+      }),
+    );
+    return resp.datos.usuario;
   }
 }

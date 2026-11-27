@@ -2,7 +2,7 @@
 
 **Mejor Sueño** es una aplicación web responsiva (*mobile-first*) para el registro, seguimiento y mejora de hábitos de descanso. Desarrollada como proyecto formativo del **Tecnólogo en Análisis y Desarrollo de Software (ADSO — SENA)**.
 
-> **Estado actual:** Fase 1 completada (documentación técnica integral + prototipo visual en HTML5/CSS3/JS + esquema relacional en 3FN). Stack definitivo cerrado en **TypeScript de punta a punta (Angular + Express 5 + Prisma + PostgreSQL)**, listo para iniciar el **Sprint 1**.
+> **Estado actual:** Implementación completa de los **4 Sprints** (Backend API REST en Node.js 24 / Express 5 TS + Zod + Prisma + PostgreSQL 16+ y Frontend SPA en Angular 20 Standalone + Signals), con pruebas unitarias y documentación técnica integral.
 
 ---
 

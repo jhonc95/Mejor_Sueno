@@ -671,3 +671,4 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 .filtros-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .checkbox-fila { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--color-texto); margin-bottom: 14px; cursor: pointer; }
 .checkbox-fila input { width: 18px; height: 18px; accent-color: var(--color-secundario); }
+.select-compacto { padding: 7px 10px; border: 1.3px solid var(--color-borde); border-radius: 999px; background: var(--color-fondo); font-size: 0.8rem; color: var(--color-texto); }

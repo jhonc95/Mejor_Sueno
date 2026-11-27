@@ -14,6 +14,13 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default("Mejor Sueño <no-reply@mejorsueno.local>"),
+  WEARABLE_ENCRYPTION_KEY: z.string().min(16).optional(),
+  GOOGLE_FIT_CLIENT_ID: z.string().optional(),
+  GOOGLE_FIT_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_FIT_REDIRECT_URI: z.string().url().optional(),
+  FITBIT_CLIENT_ID: z.string().optional(),
+  FITBIT_CLIENT_SECRET: z.string().optional(),
+  FITBIT_REDIRECT_URI: z.string().url().optional(),
 });
 
 // Valores por defecto solo para desarrollo/pruebas cuando aún no existe .env
@@ -34,6 +41,13 @@ const parsed = envSchema.safeParse({
   SMTP_USER: process.env.SMTP_USER || undefined,
   SMTP_PASS: process.env.SMTP_PASS || undefined,
   SMTP_FROM: process.env.SMTP_FROM || undefined,
+  WEARABLE_ENCRYPTION_KEY: process.env.WEARABLE_ENCRYPTION_KEY || undefined,
+  GOOGLE_FIT_CLIENT_ID: process.env.GOOGLE_FIT_CLIENT_ID || undefined,
+  GOOGLE_FIT_CLIENT_SECRET: process.env.GOOGLE_FIT_CLIENT_SECRET || undefined,
+  GOOGLE_FIT_REDIRECT_URI: process.env.GOOGLE_FIT_REDIRECT_URI || undefined,
+  FITBIT_CLIENT_ID: process.env.FITBIT_CLIENT_ID || undefined,
+  FITBIT_CLIENT_SECRET: process.env.FITBIT_CLIENT_SECRET || undefined,
+  FITBIT_REDIRECT_URI: process.env.FITBIT_REDIRECT_URI || undefined,
 });
 
 if (!parsed.success) {

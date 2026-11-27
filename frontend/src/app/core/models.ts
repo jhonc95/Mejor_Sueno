@@ -115,6 +115,25 @@ export interface ResumenAdmin {
   novedades_publicadas: number;
 }
 
+export interface UsuarioAdmin {
+  id: number;
+  nombre_completo: string;
+  correo: string;
+  rol: 'usuario' | 'admin';
+  estado: 'activo' | 'inactivo';
+  fecha_registro: string;
+}
+
+export type ProveedorWearable = 'google_fit' | 'fitbit';
+
+export interface DispositivoWearable {
+  proveedor: ProveedorWearable;
+  nombre: string;
+  estado: 'conectado' | 'expirado' | 'desconectado';
+  ultima_sincronizacion: string | null;
+  modo: 'oauth' | 'sandbox';
+}
+
 export function formatearHora12(hhmm: string): string {
   const [hh, mm] = hhmm.split(':').map(Number);
   const sufijo = hh >= 12 ? 'PM' : 'AM';
