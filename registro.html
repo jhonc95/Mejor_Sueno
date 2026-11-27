@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de sueño — Mejor Sueño</title>
+  <meta name="description" content="Registra tus horarios, frecuencia cardíaca y calidad del descanso en Mejor Sueño." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-registro">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <ul>
+        <li><a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v9a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1v-9" /></svg>
+          <span>Inicio</span></a></li>
+        <li><a href="registro.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></svg>
+          <span>Registro</span></a></li>
+        <li><a href="estadisticas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10" /><path d="M12 19V5" /><path d="M19 19v-7" /></svg>
+          <span>Estadísticas</span></a></li>
+        <li><a href="alarmas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l3 2" /><path d="M9 2h6" /></svg>
+          <span>Alarmas</span></a></li>
+        <li><a href="perfil.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" /></svg>
+          <span>Perfil</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="app-columna">
+      <header class="topbar">
+        <h1>Registro de sueño</h1>
+      </header>
+
+      <main id="contenido-registro" class="contenido">
+        <div class="aviso-demo">Este formulario valida los campos en el navegador. El guardado real se hará en la tabla Registros_Sueno mediante el backend.</div>
+
+        <form class="tarjeta" data-validar novalidate>
+          <div class="campo">
+            <label for="reg-fecha">Fecha</label>
+            <input type="date" id="reg-fecha" name="fecha" required />
+            <span class="mensaje-error">Selecciona la fecha del registro.</span>
+          </div>
+
+          <div class="campo-fila">
+            <div class="campo">
+              <label for="reg-hora-dormir">Hora de dormir</label>
+              <input type="time" id="reg-hora-dormir" name="hora_dormir" required />
+              <span class="mensaje-error">Requerido.</span>
+            </div>
+            <div class="campo">
+              <label for="reg-hora-despertar">Hora de despertar</label>
+              <input type="time" id="reg-hora-despertar" name="hora_despertar" required />
+              <span class="mensaje-error">Requerido.</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="reg-frecuencia">Frecuencia cardíaca (lpm)</label>
+            <input type="number" id="reg-frecuencia" name="frecuencia_cardiaca" placeholder="62" min="30" max="220" />
+            <span class="mensaje-error">Ingresa un valor entre 30 y 220.</span>
+            <p class="texto-ayuda">Opcional. Puede provenir de una banda deportiva o reloj inteligente compatible.</p>
+          </div>
+
+          <fieldset class="campo" data-requerido>
+            <legend>Calidad del sueño</legend>
+            <div class="grupo-pills">
+              <input type="radio" id="calidad-mala" name="calidad_sueno" value="Mala" />
+              <label for="calidad-mala">Mala</label>
+              <input type="radio" id="calidad-regular" name="calidad_sueno" value="Regular" />
+              <label for="calidad-regular">Regular</label>
+              <input type="radio" id="calidad-buena" name="calidad_sueno" value="Buena" />
+              <label for="calidad-buena">Buena</label>
+              <input type="radio" id="calidad-excelente" name="calidad_sueno" value="Excelente" />
+              <label for="calidad-excelente">Excelente</label>
+            </div>
+            <span class="mensaje-error">Selecciona la calidad de tu sueño.</span>
+          </fieldset>
+
+          <div class="campo">
+            <label for="reg-observaciones">Observaciones</label>
+            <textarea id="reg-observaciones" name="observaciones" placeholder="Me desperté una vez en la noche..."></textarea>
+          </div>
+
+          <button class="btn btn-primario" type="submit">Guardar registro</button>
+
+          <p class="confirmacion-envio" role="status" tabindex="-1" hidden>Registro válido. En la versión conectada al backend, esto guardaría tu sesión de sueño.</p>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

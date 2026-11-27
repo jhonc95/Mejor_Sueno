@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil — Mejor Sueño</title>
+  <meta name="description" content="Consulta y actualiza tu información personal en Mejor Sueño." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-perfil">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <ul>
+        <li><a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v9a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1v-9" /></svg>
+          <span>Inicio</span></a></li>
+        <li><a href="registro.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></svg>
+          <span>Registro</span></a></li>
+        <li><a href="estadisticas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10" /><path d="M12 19V5" /><path d="M19 19v-7" /></svg>
+          <span>Estadísticas</span></a></li>
+        <li><a href="alarmas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l3 2" /><path d="M9 2h6" /></svg>
+          <span>Alarmas</span></a></li>
+        <li><a href="perfil.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" /></svg>
+          <span>Perfil</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="app-columna">
+      <header class="topbar"><h1>Perfil</h1></header>
+
+      <main id="contenido-perfil" class="contenido">
+        <div class="avatar-perfil" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" /></svg>
+        </div>
+        <p id="perfil-nombre-texto" class="nombre-perfil">Jhon Calderon</p>
+
+        <div class="tarjeta campo-perfil">
+          <p class="etiqueta">Correo</p>
+          <p id="perfil-correo-texto" class="valor">jhon.calderon@correo.com</p>
+        </div>
+        <div class="tarjeta campo-perfil">
+          <p class="etiqueta">Fecha de nacimiento</p>
+          <p id="perfil-nacimiento-texto" class="valor">14/03/1995</p>
+        </div>
+        <div class="tarjeta campo-perfil">
+          <p class="etiqueta">Fecha de registro</p>
+          <p class="valor">01/01/2026</p>
+        </div>
+
+        <button id="btn-editar-perfil" class="btn btn-secundario mt-12" type="button" aria-expanded="false" aria-controls="panel-editar-perfil">Actualizar información</button>
+
+        <p id="estado-perfil" class="confirmacion-envio" role="status" tabindex="-1" hidden>Información actualizada en pantalla (demostración).</p>
+
+        <section id="panel-editar-perfil" class="tarjeta mt-20" aria-labelledby="titulo-editar-perfil" hidden>
+          <h2 id="titulo-editar-perfil" class="titulo-seccion">Editar información</h2>
+          <form id="form-editar-perfil" data-validar data-sin-reset novalidate>
+            <div class="campo">
+              <label for="perfil-input-nombre">Nombre completo</label>
+              <input type="text" id="perfil-input-nombre" name="nombre" required autocomplete="name" />
+              <span class="mensaje-error">Ingresa tu nombre completo.</span>
+            </div>
+            <div class="campo">
+              <label for="perfil-input-correo">Correo electrónico</label>
+              <input type="email" id="perfil-input-correo" name="correo" required autocomplete="email" />
+              <span class="mensaje-error">Ingresa un correo electrónico válido.</span>
+            </div>
+            <div class="campo">
+              <label for="perfil-input-nacimiento">Fecha de nacimiento</label>
+              <input type="date" id="perfil-input-nacimiento" name="fecha_nacimiento" value="1995-03-14" />
+            </div>
+            <div class="acciones-form">
+              <button id="btn-cancelar-perfil" class="btn btn-secundario" type="button">Cancelar</button>
+              <button class="btn btn-primario" type="submit">Guardar cambios</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="seccion-espaciada" aria-labelledby="titulo-mas-opciones">
+          <h2 id="titulo-mas-opciones" class="titulo-seccion">Más opciones</h2>
+          <nav aria-label="Accesos adicionales">
+            <ul class="lista-enlaces">
+              <li>
+                <a class="fila" href="notificaciones.html">
+                  <span class="fila-titulo">Notificaciones</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </a>
+              </li>
+              <li>
+                <a class="fila" href="recomendaciones.html">
+                  <span class="fila-titulo">Recomendaciones</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </a>
+              </li>
+              <li>
+                <a class="fila" href="novedades.html">
+                  <span class="fila-titulo">Novedades</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </section>
+
+        <a class="btn btn-peligro mt-20" href="index.html">Cerrar sesión</a>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

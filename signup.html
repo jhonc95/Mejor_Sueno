@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear cuenta — Mejor Sueño</title>
+  <meta name="description" content="Crea una cuenta en Mejor Sueño para llevar control de tus horas y calidad de descanso." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-signup">Saltar al contenido principal</a>
+
+  <main id="contenido-signup" class="pantalla-auth">
+    <a class="btn-atras" href="login.html" aria-label="Volver a iniciar sesión">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </a>
+
+    <h1>Crear cuenta</h1>
+    <p class="subtitulo">Completa tus datos para comenzar</p>
+
+    <div class="aviso-demo">Formulario de demostración: el registro real de usuarios se implementará con el backend y la tabla Usuarios en MySQL.</div>
+
+    <form data-validar data-redirigir="dashboard.html" novalidate>
+      <div class="campo">
+        <label for="signup-nombre">Nombre completo</label>
+        <input type="text" id="signup-nombre" name="nombre" placeholder="Laura Gómez" required autocomplete="name" />
+        <span class="mensaje-error">Ingresa tu nombre completo.</span>
+      </div>
+
+      <div class="campo">
+        <label for="signup-correo">Correo electrónico</label>
+        <input type="email" id="signup-correo" name="correo" placeholder="correo@ejemplo.com" required autocomplete="email" />
+        <span class="mensaje-error">Ingresa un correo electrónico.</span>
+      </div>
+
+      <div class="campo">
+        <label for="signup-contrasena">Contraseña</label>
+        <input type="password" id="signup-contrasena" name="contrasena" placeholder="••••••••" required autocomplete="new-password" minlength="8" />
+        <span class="mensaje-error">La contraseña debe tener al menos 8 caracteres.</span>
+      </div>
+
+      <div class="campo">
+        <label for="signup-confirmar">Confirmar contraseña</label>
+        <input type="password" id="signup-confirmar" name="confirmar_contrasena" placeholder="••••••••" required autocomplete="new-password" data-coincide="signup-contrasena" />
+        <span class="mensaje-error">Confirma tu contraseña.</span>
+      </div>
+
+      <button class="btn btn-primario" type="submit">Registrarme</button>
+
+      <p class="confirmacion-envio" role="status" tabindex="-1" hidden>Datos válidos. En la versión conectada al backend, esto crearía tu cuenta.</p>
+    </form>
+
+    <p class="enlace-secundario">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

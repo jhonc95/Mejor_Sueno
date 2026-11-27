@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alarmas — Mejor Sueño</title>
+  <meta name="description" content="Administra tus alarmas de despertar, siestas y hora de dormir en Mejor Sueño." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-alarmas">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <ul>
+        <li><a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v9a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1v-9" /></svg>
+          <span>Inicio</span></a></li>
+        <li><a href="registro.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></svg>
+          <span>Registro</span></a></li>
+        <li><a href="estadisticas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10" /><path d="M12 19V5" /><path d="M19 19v-7" /></svg>
+          <span>Estadísticas</span></a></li>
+        <li><a href="alarmas.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l3 2" /><path d="M9 2h6" /></svg>
+          <span>Alarmas</span></a></li>
+        <li><a href="perfil.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" /></svg>
+          <span>Perfil</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="app-columna">
+      <header class="topbar">
+        <h1>Alarmas</h1>
+        <button id="btn-nueva-alarma" class="boton-flotante" type="button" aria-label="Agregar nueva alarma" aria-expanded="false" aria-controls="panel-nueva-alarma">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      </header>
+
+      <main id="contenido-alarmas" class="contenido">
+        <section id="panel-nueva-alarma" class="tarjeta mb-16" aria-labelledby="titulo-nueva-alarma" hidden>
+          <h2 id="titulo-nueva-alarma" class="titulo-seccion">Nueva alarma</h2>
+          <form id="form-nueva-alarma" data-validar data-sin-reset novalidate>
+            <div class="campo">
+              <label for="alarma-hora">Hora</label>
+              <input type="time" id="alarma-hora" name="hora" required />
+              <span class="mensaje-error">Selecciona la hora de la alarma.</span>
+            </div>
+            <div class="campo">
+              <label for="alarma-nombre">Etiqueta</label>
+              <input type="text" id="alarma-nombre" name="nombre" placeholder="Ej. Despertar" required />
+              <span class="mensaje-error">Ingresa un nombre para la alarma.</span>
+            </div>
+            <div class="campo">
+              <label for="alarma-dias">Días</label>
+              <input type="text" id="alarma-dias" name="dias" placeholder="L M X J V" />
+            </div>
+            <div class="acciones-form">
+              <button id="btn-cancelar-alarma" class="btn btn-secundario" type="button">Cancelar</button>
+              <button class="btn btn-primario" type="submit">Guardar</button>
+            </div>
+          </form>
+        </section>
+
+        <ul id="lista-alarmas" class="lista-alarmas">
+          <li class="fila">
+            <div>
+              <p class="hora-alarma">6:30 AM</p>
+              <p class="nombre-alarma">Despertar</p>
+              <p class="dias-alarma">L M X J V</p>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="alarma-1" checked aria-label="Activar o desactivar la alarma Despertar" />
+              <span class="rail" aria-hidden="true"></span>
+            </span>
+          </li>
+          <li class="fila">
+            <div>
+              <p class="hora-alarma">2:00 PM</p>
+              <p class="nombre-alarma">Siesta</p>
+              <p class="dias-alarma">S D</p>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="alarma-2" aria-label="Activar o desactivar la alarma Siesta" />
+              <span class="rail" aria-hidden="true"></span>
+            </span>
+          </li>
+          <li class="fila">
+            <div>
+              <p class="hora-alarma">10:30 PM</p>
+              <p class="nombre-alarma">Hora de dormir</p>
+              <p class="dias-alarma">Todos los días</p>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="alarma-3" checked aria-label="Activar o desactivar la alarma Hora de dormir" />
+              <span class="rail" aria-hidden="true"></span>
+            </span>
+          </li>
+        </ul>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estadísticas — Mejor Sueño</title>
+  <meta name="description" content="Estadísticas semanales de horas dormidas y calidad promedio del sueño en Mejor Sueño." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-estadisticas">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <nav class="nav-principal" aria-label="Navegación principal">
+      <ul>
+        <li><a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v9a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1v-9" /></svg>
+          <span>Inicio</span></a></li>
+        <li><a href="registro.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></svg>
+          <span>Registro</span></a></li>
+        <li><a href="estadisticas.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V10" /><path d="M12 19V5" /><path d="M19 19v-7" /></svg>
+          <span>Estadísticas</span></a></li>
+        <li><a href="alarmas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l3 2" /><path d="M9 2h6" /></svg>
+          <span>Alarmas</span></a></li>
+        <li><a href="perfil.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" /></svg>
+          <span>Perfil</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="app-columna">
+      <header class="topbar"><h1>Estadísticas</h1></header>
+
+      <main id="contenido-estadisticas" class="contenido">
+        <div class="resumen-grid-3">
+          <div class="tarjeta tarjeta-compacta">
+            <p class="etiqueta">Promedio</p>
+            <p class="valor">7h 30m</p>
+          </div>
+          <div class="tarjeta tarjeta-compacta">
+            <p class="etiqueta">Mejor registro</p>
+            <p class="valor">8h 45m</p>
+          </div>
+          <div class="tarjeta tarjeta-compacta">
+            <p class="etiqueta">Calidad</p>
+            <p class="valor">Buena</p>
+          </div>
+        </div>
+
+        <section class="tarjeta mt-20" aria-labelledby="titulo-semana">
+          <h2 id="titulo-semana" class="titulo-tarjeta">Horas dormidas esta semana</h2>
+          <div class="grafico-barras" role="img" aria-label="Gráfico de barras: horas dormidas de lunes a domingo. Lunes 6.8, martes 7.3, miércoles 6.5, jueves 7.8, viernes 7.3, sábado 8.75, domingo 8.05 horas. Promedio semanal 7 horas y 30 minutos.">
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:68%;"></div></div>
+              <span class="etiqueta-dia">L</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:73%;"></div></div>
+              <span class="etiqueta-dia">M</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:65%;"></div></div>
+              <span class="etiqueta-dia">X</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:78%;"></div></div>
+              <span class="etiqueta-dia">J</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:73%;"></div></div>
+              <span class="etiqueta-dia">V</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra activa" style="height:88%;"></div></div>
+              <span class="etiqueta-dia">S</span>
+            </div>
+            <div class="barra-col">
+              <div class="barra-contenedor"><div class="barra" style="height:81%;"></div></div>
+              <span class="etiqueta-dia">D</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="tarjeta tarjeta-anillo mt-20" aria-labelledby="titulo-calidad">
+          <svg class="anillo-progreso" width="90" height="90" viewBox="0 0 90 90" role="img" aria-label="Calidad promedio del sueño: 82 por ciento">
+            <circle class="anillo-fondo" cx="45" cy="45" r="38"></circle>
+            <circle class="anillo-valor" cx="45" cy="45" r="38" stroke-dasharray="238.76" stroke-dashoffset="43"></circle>
+          </svg>
+          <div>
+            <h2 id="titulo-calidad" class="titulo-tarjeta">Calidad promedio del sueño</h2>
+            <p class="valor-central">82%</p>
+            <p class="fila-subtitulo">Basado en tus últimos 7 registros</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

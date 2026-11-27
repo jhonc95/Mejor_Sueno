@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notificaciones — Mejor Sueño</title>
+  <meta name="description" content="Consulta alertas de alarmas, registros guardados y novedades en Mejor Sueño." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-notificaciones">Saltar al contenido principal</a>
+
+  <header class="topbar topbar-secundaria">
+    <a class="btn-atras" href="dashboard.html" aria-label="Volver al panel principal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </a>
+    <h1>Notificaciones</h1>
+  </header>
+
+  <main id="contenido-notificaciones" class="contenido contenido-secundario">
+    <div class="barra-acciones-lista">
+      <button id="btn-marcar-leidas" class="btn btn-secundario btn-pequeno" type="button">Marcar todas como leídas</button>
+    </div>
+
+    <ul class="lista-notificaciones">
+      <li class="fila no-leida">
+        <div>
+          <p class="fila-titulo">Nueva recomendación disponible</p>
+          <p class="fila-subtitulo">Revisa un nuevo consejo para mejorar tu sueño.</p>
+          <p class="fila-meta">Hoy, 8:00 a. m.</p>
+        </div>
+      </li>
+      <li class="fila no-leida">
+        <div>
+          <p class="fila-titulo">Alarma próxima</p>
+          <p class="fila-subtitulo">Tu alarma "Despertar" suena en 30 minutos.</p>
+          <p class="fila-meta">Hoy, 6:00 a. m.</p>
+        </div>
+      </li>
+      <li class="fila">
+        <div>
+          <p class="fila-titulo">Registro guardado</p>
+          <p class="fila-subtitulo">Tu registro de sueño de anoche fue guardado.</p>
+          <p class="fila-meta">Ayer, 7:10 a. m.</p>
+        </div>
+      </li>
+      <li class="fila">
+        <div>
+          <p class="fila-titulo">Nueva novedad publicada</p>
+          <p class="fila-subtitulo">Hay una actualización disponible en Novedades.</p>
+          <p class="fila-meta">Hace 2 días</p>
+        </div>
+      </li>
+    </ul>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

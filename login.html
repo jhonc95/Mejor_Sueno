@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión — Mejor Sueño</title>
+  <meta name="description" content="Inicia sesión en tu cuenta de Mejor Sueño para consultar y registrar tus hábitos de descanso." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-login">Saltar al contenido principal</a>
+
+  <main id="contenido-login" class="pantalla-auth">
+    <a class="btn-atras" href="index.html" aria-label="Volver a la bienvenida">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </a>
+
+    <h1>Iniciar sesión</h1>
+    <p class="subtitulo">Bienvenido de nuevo, ingresa tus datos</p>
+
+    <div class="aviso-demo">Este formulario es una maqueta: la autenticación real se conectará al backend en una etapa posterior.</div>
+
+    <form data-validar data-redirigir="dashboard.html" novalidate>
+      <div class="campo">
+        <label for="login-correo">Correo electrónico</label>
+        <input type="email" id="login-correo" name="correo" placeholder="correo@ejemplo.com" required autocomplete="email" />
+        <span class="mensaje-error">Ingresa tu correo electrónico.</span>
+      </div>
+
+      <div class="campo">
+        <label for="login-contrasena">Contraseña</label>
+        <input type="password" id="login-contrasena" name="contrasena" placeholder="••••••••" required autocomplete="current-password" />
+        <span class="mensaje-error">Ingresa tu contraseña.</span>
+      </div>
+
+      <a class="olvide" href="forgot-password.html">¿Olvidaste tu contraseña?</a>
+
+      <button class="btn btn-primario" type="submit">Iniciar sesión</button>
+
+      <p class="confirmacion-envio" role="status" tabindex="-1" hidden>Datos válidos. En la versión conectada al backend, esto iniciaría tu sesión.</p>
+    </form>
+
+    <p class="enlace-secundario">¿No tienes cuenta? <a href="signup.html">Regístrate</a></p>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
