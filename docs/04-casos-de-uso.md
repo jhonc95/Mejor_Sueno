@@ -88,8 +88,8 @@ flowchart LR
 | :--- | :--- |
 | **Actor principal** | Visitante |
 | **Requisitos asociados** | RF-01, RN-01, RN-02 |
-| **Precondiciones** | El visitante accede a `signup.html` sin sesión activa. |
-| **Flujo principal** | 1. El visitante ingresa nombre completo, correo, contraseña y confirmación.<br>2. El cliente valida campos requeridos, formato de correo, longitud mínima (8) y coincidencia.<br>3. El sistema verifica en MySQL que el correo no exista.<br>4. El backend genera el hash con `bcryptjs` y registra el usuario con rol `usuario` y una meta por defecto de 8 horas.<br>5. El sistema genera el token JWT y redirige al Dashboard. |
+| **Precondiciones** | El visitante accede a `/signup` sin sesión activa. |
+| **Flujo principal** | 1. El visitante ingresa nombre completo, correo, contraseña y confirmación.<br>2. Angular valida campos requeridos, formato de correo, longitud mínima (8) y coincidencia; el backend vuelve a validar con Zod.<br>3. El sistema verifica en PostgreSQL (vía Prisma) que el correo no exista.<br>4. El backend genera el hash con `bcryptjs` y registra el usuario con rol `usuario` y una meta por defecto de 8 horas.<br>5. El sistema emite un JWT en cookie `HttpOnly` y redirige a `/dashboard`. |
 | **Flujos alternos / Excepciones** | **A1 — Correo duplicado:** El servidor devuelve HTTP `409` y muestra «Este correo ya se encuentra registrado».<br>**A2 — Datos inválidos:** El formulario resalta los campos con error y mueve el foco al primero inválido. |
 | **Postcondiciones** | Existe un nuevo registro en `usuarios` y una meta inicial en `metas_sueno`. |
 
@@ -101,9 +101,9 @@ flowchart LR
 | **Actores** | Visitante / Usuario / Administrador |
 | **Requisitos asociados** | RF-02, RF-05, RN-09 |
 | **Precondiciones** | El usuario posee una cuenta registrada y en estado `activo`. |
-| **Flujo principal** | 1. El actor ingresa correo y contraseña en `login.html`.<br>2. El backend busca el usuario por correo y comprueba `estado = 'activo'`.<br>3. El backend compara el hash de la contraseña mediante `bcryptjs.compare`.<br>4. El sistema emite un JWT firmado con `{ id, rol }` y lo retorna junto al perfil básico.<br>5. El frontend almacena el token y redirige a `dashboard.html` (o al panel administrativo si `rol === 'admin'`). |
+| **Flujo principal** | 1. El actor ingresa correo y contraseña en `/login`.<br>2. El backend busca el usuario por correo mediante Prisma y comprueba `estado = 'activo'`.<br>3. El backend compara el hash de la contraseña mediante `bcryptjs.compare`.<br>4. El sistema firma un JWT con `{ id, rol }`, lo envía en una cookie `HttpOnly` y retorna el perfil básico.<br>5. Angular actualiza el estado de sesión (`AuthService` con Signals) y redirige a `/dashboard` (o a `/admin` si `rol === 'admin'`). |
 | **Flujos alternos / Excepciones** | **A1 — Credenciales inválidas:** Se devuelve HTTP `401` con mensaje genérico «Correo o contraseña incorrectos».<br>**A2 — Cuenta inactiva:** Se devuelve HTTP `403` indicando que la cuenta se encuentra desactivada. |
-| **Postcondiciones** | Sesión autenticada lista para consumir endpoints protegidos. |
+| **Postcondiciones** | Sesión autenticada mediante cookie `HttpOnly` lista para consumir endpoints protegidos. |
 
 ---
 
@@ -113,7 +113,7 @@ flowchart LR
 | **Actores** | Visitante (primario), Servidor SMTP (secundario) |
 | **Requisitos asociados** | RF-04, RN-08 |
 | **Precondiciones** | El visitante tiene acceso a su bandeja de correo electrónico. |
-| **Flujo principal** | 1. El visitante ingresa su correo en `forgot-password.html`.<br>2. Si el correo existe, el backend crea un token aleatorio seguro en `tokens_recuperacion` con expiración a 30 minutos.<br>3. El backend envía un correo vía SMTP con el enlace de restablecimiento.<br>4. El sistema muestra un mensaje neutro de confirmación (sin revelar si el correo existe o no).<br>5. El usuario abre el enlace, define nueva contraseña y el sistema actualiza el hash y marca el token como usado. |
+| **Flujo principal** | 1. El visitante ingresa su correo en `/forgot-password`.<br>2. Si el correo existe, el backend crea un token aleatorio seguro en `tokens_recuperacion` con expiración a 30 minutos.<br>3. El backend envía un correo vía SMTP con el enlace `/reset-password?token=...`.<br>4. El sistema muestra un mensaje neutro de confirmación (sin revelar si el correo existe o no).<br>5. El usuario abre el enlace, define nueva contraseña y el sistema actualiza el hash y marca el token como usado. |
 | **Flujos alternos / Excepciones** | **A1 — Token expirado o ya utilizado:** El sistema devuelve HTTP `400` y solicita generar una nueva petición.<br>**A2 — Fallo SMTP:** Se registra el error en el log del servidor y se informa al usuario que reintente más tarde. |
 | **Postcondiciones** | Contraseña actualizada y token invalidado. |
 
@@ -124,7 +124,7 @@ flowchart LR
 | :--- | :--- |
 | **Actor principal** | Usuario |
 | **Requisitos asociados** | RF-10, RF-11, RF-09, RN-03, RN-04, RN-05 |
-| **Precondiciones** | El usuario ha iniciado sesión y se encuentra en `registro.html`. |
+| **Precondiciones** | El usuario ha iniciado sesión y se encuentra en `/registro`. |
 | **Flujo principal** | 1. El usuario selecciona fecha, hora de dormir, hora de despertar y calidad (`Mala`, `Regular`, `Buena`, `Excelente`), y opcionalmente frecuencia cardíaca y observaciones.<br>2. El sistema valida los campos y calcula `duracion_minutos` (manejando cruce de medianoche).<br>3. El backend guarda el registro en `registros_sueno` con `origen_datos = 'manual'`.<br>4. El servicio de metas compara la duración contra la meta activa del usuario (`metas_sueno`) y registra una notificación si alcanzó su meta o si lleva 3 días por debajo.<br>5. El frontend muestra confirmación y actualiza el resumen en el Dashboard y Estadísticas. |
 | **Flujos alternos / Excepciones** | **A1 — Frecuencia cardíaca fuera de rango:** Rechaza valores menores a 30 o mayores a 220 lpm.<br>**A2 — Calidad sin seleccionar:** Impide guardar y enfoca el selector de calidad. |
 | **Postcondiciones** | Nuevo registro persistido en `registros_sueno` y métricas recalculadas. |
@@ -148,9 +148,9 @@ flowchart LR
 | :--- | :--- |
 | **Actor principal** | Usuario |
 | **Requisitos asociados** | RF-14, RF-15, RF-16, RN-05 |
-| **Precondiciones** | Usuario autenticado en `estadisticas.html`. |
-| **Flujo principal** | 1. El usuario selecciona el rango (7 días por defecto o 30 días).<br>2. El backend consulta `registros_sueno` del usuario en el rango solicitado.<br>3. Calcula promedio de duración, mejor registro, calidad promedio (%) según escala RN-05 y desglose por día.<br>4. El frontend renderiza las tarjetas resumen, las barras proporcionales y el anillo SVG de calidad. |
-| **Flujos alternos** | **A1 — Sin registros en el periodo:** Muestra indicadores en `0h 00m` / `Sin datos` y un enlace directo a `registro.html`. |
+| **Precondiciones** | Usuario autenticado en `/estadisticas`. |
+| **Flujo principal** | 1. El usuario selecciona el rango (7 días por defecto o 30 días).<br>2. El backend consulta `registros_sueno` del usuario en el rango solicitado.<br>3. Calcula promedio de duración, mejor registro, calidad promedio (%) según escala RN-05 y desglose por día.<br>4. Angular renderiza las tarjetas resumen, las barras proporcionales y el anillo SVG de calidad. |
+| **Flujos alternos** | **A1 — Sin registros en el periodo:** Muestra indicadores en `0h 00m` / `Sin datos` y un enlace directo a `/registro`. |
 | **Postcondiciones** | Información estadística visualizada sin modificar datos. |
 
 ---
@@ -160,7 +160,7 @@ flowchart LR
 | :--- | :--- |
 | **Actor principal** | Usuario |
 | **Requisitos asociados** | RF-17, RF-18 |
-| **Precondiciones** | Usuario autenticado en `alarmas.html`. |
+| **Precondiciones** | Usuario autenticado en `/alarmas`. |
 | **Flujo principal** | 1. El usuario pulsa el botón `+` para desplegar el formulario de nueva alarma.<br>2. Ingresa hora, etiqueta y días de repetición, y guarda.<br>3. El backend persiste la alarma en `alarmas` asociada al `usuario_id`.<br>4. El usuario puede alternar el interruptor (`PATCH /api/alarmas/:id/estado`), editar o eliminar alarmas existentes. |
 | **Flujos alternos** | **A1 — Campos incompletos:** El sistema solicita hora y etiqueta antes de enviar la petición. |
 | **Postcondiciones** | Lista de alarmas sincronizada con la base de datos. |
@@ -199,4 +199,4 @@ flowchart LR
 | **Precondiciones** | Sesión activa con rol `admin`. |
 | **Flujo principal** | 1. El administrador consulta la tabla paginada/filtrable de usuarios.<br>2. Puede activar/desactivar una cuenta o cambiar su rol entre `usuario` y `admin`.<br>3. El backend verifica que el administrador no esté desactivando ni degradando su propia cuenta y aplica la actualización en `usuarios`. |
 | **Flujos alternos** | **A1 — Intento de auto-desactivación:** El backend responde HTTP `400` con «No puedes desactivar tu propia cuenta administrativa». |
-| **Postcondiciones** | Estado o rol del usuario actualizado en MySQL. |
+| **Postcondiciones** | Estado o rol del usuario actualizado en PostgreSQL. |

@@ -33,32 +33,35 @@ La identidad visual de **Mejor Sueño** transmite calma, claridad y legibilidad 
 
 ---
 
-## 2. Inventario de pantallas
+## 2. Inventario de pantallas y mapeo a Angular
 
-### 2.1 Pantallas existentes (Fase 1 — Prototipo implementado)
-| Archivo | Propósito | Componentes clave |
-| :--- | :--- | :--- |
-| `index.html` | Bienvenida | `.marca-decorativa`, CTAs a Login y Registro |
-| `login.html` | Inicio de sesión | Formulario validado, enlace a recuperación |
-| `signup.html` | Registro de cuenta | Validación de correo, longitud y coincidencia de contraseña |
-| `forgot-password.html` | Recuperar contraseña | Solicitud de instrucciones por correo |
-| `dashboard.html` | Panel principal | Encabezado azul con campana de notificaciones, resumen, sesiones recientes, acciones rápidas y enlaces a Recomendaciones/Novedades |
-| `registro.html` | Registro de sueño | Campos fecha/hora, frecuencia cardíaca opcional (30–220 lpm), selector pill de calidad y observaciones |
-| `estadisticas.html` | Estadísticas | 3 tarjetas resumen, gráfico de barras semanal proporcional y anillo SVG de calidad |
-| `alarmas.html` | Alarmas | Botón `+` con panel desplegable de nueva alarma, lista con interruptores `.switch` |
-| `perfil.html` | Perfil | Avatar, datos personales, panel desplegable de edición, accesos adicionales y cierre de sesión |
-| `notificaciones.html` | Notificaciones | Botón «Marcar todas como leídas», distinción visual `.no-leida` |
-| `recomendaciones.html` | Recomendaciones | Tarjetas `.tarjeta-info` con insignia de categoría |
-| `novedades.html` | Novedades | Tarjetas `.tarjeta-info` con insignia `Publicado` |
+Toda la hoja de estilos [css/estilos.css](../css/estilos.css) se reutiliza de forma directa en `frontend/src/styles.css`, y la navegación principal pasa a un único componente compartido (`NavLayoutComponent` con `<router-outlet />`) para eliminar código duplicado.
 
-### 2.2 Pantallas proyectadas (Fases 2–4)
-| Vista proyectada | Rol | Descripción funcional |
+### 2.1 Pantallas base (Prototipo Fase 1 → Rutas Angular)
+| Prototipo Fase 1 | Ruta Angular | Propósito | Componentes clave |
+| :--- | :--- | :--- | :--- |
+| `index.html` | `/` | Bienvenida | `.marca-decorativa`, CTAs a Login y Registro |
+| `login.html` | `/login` | Inicio de sesión | Formulario reactivo validado, enlace a recuperación |
+| `signup.html` | `/signup` | Registro de cuenta | Validación de correo, longitud y coincidencia de contraseña |
+| `forgot-password.html` | `/forgot-password` | Recuperar contraseña | Solicitud de instrucciones por correo SMTP |
+| `dashboard.html` | `/dashboard` | Panel principal | Encabezado azul con campana, resumen, avance de meta, sesiones recientes y accesos rápidos |
+| `registro.html` | `/registro` | Registro de sueño | Campos fecha/hora, frecuencia cardíaca opcional (30–220 lpm), selector pill, observaciones e historial CRUD |
+| `estadisticas.html` | `/estadisticas` | Estadísticas | Filtro 7/30 días, 3 tarjetas resumen, gráfico de barras proporcional y anillo SVG de calidad |
+| `alarmas.html` | `/alarmas` | Alarmas | Botón `+` con panel de alarma, edición/eliminación y lista con interruptores `.switch` |
+| `perfil.html` | `/perfil` | Perfil | Avatar, datos personales, edición, cambio de contraseña, meta diaria, wearables y cierre de sesión |
+| `notificaciones.html` | `/notificaciones` | Notificaciones | Botón «Marcar todas como leídas», ítems tipo `<button>` accesibles por teclado y distinción `.no-leida` |
+| `recomendaciones.html` | `/recomendaciones` | Recomendaciones | Filtro por categoría y tarjetas `.tarjeta-info` con insignia |
+| `novedades.html` | `/novedades` | Novedades | Tarjetas `.tarjeta-info` con insignia `Publicado` |
+
+### 2.2 Vistas adicionales a implementar en Angular (Fases 2–4)
+| Ruta Angular | Rol | Descripción funcional |
 | :--- | :--- | :--- |
-| Sección **Metas y Wearables** (en `perfil.html`) | Usuario | Formulario de meta diaria (horas y horario objetivo) y tarjetas de conexión/sincronización con Google Fit / Fitbit. |
-| `admin/panel.html` | Admin | Resumen global con métricas del sistema y accesos a los módulos CRUD. |
-| `admin/recomendaciones.html` | Admin | Tabla + formulario modal/desplegable para crear, editar, publicar o eliminar recomendaciones. |
-| `admin/novedades.html` | Admin | Tabla + formulario para gestionar novedades y disparar notificaciones. |
-| `admin/usuarios.html` | Admin | Buscador, tabla de usuarios, interruptor de cuenta activa/inactiva y selector de rol. |
+| `/reset-password` | Visitante | Formulario para definir la nueva contraseña usando el token enviado por correo SMTP. |
+| Secciones **Metas y Wearables** (en `/perfil`) | Usuario | Formulario de meta diaria (horas y horario objetivo) y tarjetas de conexión/sincronización con Google Fit / Fitbit. |
+| `/admin` | Admin | Resumen global con métricas del sistema y accesos a los módulos CRUD (protegido con `adminGuard`). |
+| `/admin/recomendaciones` | Admin | Tabla + formulario para crear, editar, publicar o eliminar recomendaciones. |
+| `/admin/novedades` | Admin | Tabla + formulario para gestionar novedades y disparar notificaciones. |
+| `/admin/usuarios` | Admin | Buscador, tabla de usuarios, interruptor de cuenta activa/inactiva y selector de rol. |
 
 ---
 

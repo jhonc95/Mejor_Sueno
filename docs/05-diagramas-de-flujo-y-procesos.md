@@ -2,36 +2,38 @@
 
 ## 1. Mapa de navegación del aplicativo (Sitemap)
 
-Muestra cómo se conectan las 12 pantallas actuales del prototipo junto con las pantallas del Panel Administrativo proyectado.
+Muestra cómo se conectan las rutas de la aplicación SPA en **Angular** (equivalentes a las 12 pantallas del prototipo de Fase 1 más restablecimiento de clave y el Panel Administrativo).
 
 ```mermaid
 flowchart TD
-    Inicio["index.html (Bienvenida)"]
-    Login["login.html (Iniciar sesion)"]
-    Signup["signup.html (Crear cuenta)"]
-    Forgot["forgot-password.html (Recuperar contrasena)"]
+    Inicio["/ (Bienvenida)"]
+    Login["/login (Iniciar sesion)"]
+    Signup["/signup (Crear cuenta)"]
+    Forgot["/forgot-password (Recuperar contrasena)"]
+    Reset["/reset-password (Restablecer clave)"]
 
-    Dashboard["dashboard.html (Panel principal)"]
-    Registro["registro.html (Registro de sueno)"]
-    Estadisticas["estadisticas.html (Estadisticas)"]
-    Alarmas["alarmas.html (Alarmas)"]
-    Perfil["perfil.html (Perfil, Metas y Wearables)"]
+    Dashboard["/dashboard (Panel principal)"]
+    Registro["/registro (Registro de sueno)"]
+    Estadisticas["/estadisticas (Estadisticas)"]
+    Alarmas["/alarmas (Alarmas)"]
+    Perfil["/perfil (Perfil, Metas y Wearables)"]
 
-    Notif["notificaciones.html (Notificaciones)"]
-    Recom["recomendaciones.html (Recomendaciones)"]
-    Nov["novedades.html (Novedades)"]
+    Notif["/notificaciones (Notificaciones)"]
+    Recom["/recomendaciones (Recomendaciones)"]
+    Nov["/novedades (Novedades)"]
 
-    AdminDash["admin/panel.html (Panel Admin)"]
-    AdminRecom["admin/recomendaciones.html (CRUD Recomendaciones)"]
-    AdminNov["admin/novedades.html (CRUD Novedades)"]
-    AdminUsers["admin/usuarios.html (Gestion de Usuarios)"]
+    AdminDash["/admin (Panel Admin)"]
+    AdminRecom["/admin/recomendaciones (CRUD Recomendaciones)"]
+    AdminNov["/admin/novedades (CRUD Novedades)"]
+    AdminUsers["/admin/usuarios (Gestion de Usuarios)"]
 
     Inicio --> Login
     Inicio --> Signup
     Login --> Forgot
     Login --> Signup
     Signup --> Login
-    Forgot --> Login
+    Forgot --> Reset
+    Reset --> Login
 
     Login -->|Rol usuario| Dashboard
     Signup -->|Rol usuario| Dashboard
@@ -63,18 +65,18 @@ flowchart TD
 ```mermaid
 flowchart TD
     A(["Inicio"]) --> B{"Tiene cuenta?"}
-    B -->|No| C["Ir a signup.html y llenar formulario"]
-    C --> D{"Datos validos y correo unico?"}
+    B -->|No| C["Ir a /signup y llenar formulario"]
+    C --> D{"Datos validos (Zod) y correo unico?"}
     D -->|No| E["Mostrar errores en campos"]
     E --> C
     D -->|Si| F["Hash contrasena bcrypt + Crear usuario y meta default"]
-    F --> G["Emitir JWT y abrir Dashboard"]
+    F --> G["Emitir JWT en cookie HttpOnly y abrir /dashboard"]
 
-    B -->|Si| H["Ingresar correo y contrasena en login.html"]
+    B -->|Si| H["Ingresar correo y contrasena en /login"]
     H --> I{"Olvido contrasena?"}
-    I -->|Si| J["Ingresar correo en forgot-password.html"]
+    I -->|Si| J["Ingresar correo en /forgot-password"]
     J --> K["Generar token 30 min y enviar SMTP"]
-    K --> L["Usuario abre enlace y cambia contrasena"]
+    K --> L["Usuario abre /reset-password y cambia contrasena"]
     L --> H
 
     I -->|No| M{"Credenciales validas y cuenta activa?"}
@@ -82,7 +84,7 @@ flowchart TD
     N --> H
     M -->|Si| O{"Rol del usuario"}
     O -->|usuario| G
-    O -->|admin| P["Emitir JWT y abrir Panel Administrativo"]
+    O -->|admin| P["Emitir JWT en cookie HttpOnly y abrir /admin"]
 ```
 
 ---
@@ -93,8 +95,8 @@ Incluye el cálculo de duración cuando la sesión cruza la medianoche y la eval
 
 ```mermaid
 flowchart TD
-    A(["Usuario abre registro.html"]) --> B["Ingresa fecha, hora dormir, hora despertar, calidad, lpm opcional y notas"]
-    B --> C{"Validacion cliente y servidor OK?"}
+    A(["Usuario abre /registro"]) --> B["Ingresa fecha, hora dormir, hora despertar, calidad, lpm opcional y notas"]
+    B --> C{"Validacion Angular y Zod OK?"}
     C -->|No| D["Mostrar mensajes de error y enfocar primer campo invalido"]
     D --> B
     C -->|Si| E{"hora_despertar menor o igual a hora_dormir?"}

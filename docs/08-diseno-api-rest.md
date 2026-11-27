@@ -2,9 +2,9 @@
 
 ## 1. Convenciones generales
 
-- **Base URL (desarrollo local):** `http://localhost:3000/api`
-- **Formato de intercambio:** `application/json; charset=utf-8`
-- **Autenticación:** Cabecera `Authorization: Bearer <token_jwt>` en todos los endpoints privados.
+- **Base URL (desarrollo local):** `http://localhost:3000/api` (consumida desde Angular en `http://localhost:4200` mediante proxy o CORS con credenciales).
+- **Formato de intercambio:** `application/json; charset=utf-8` (validado en entrada con **Zod**).
+- **Autenticación:** JWT firmado enviado en **cookie `HttpOnly`, `SameSite=Lax`** (`Secure` en producción) llamada `ms_token`. El frontend Angular envía la cookie automáticamente en cada petición con `withCredentials: true` (y el middleware puede aceptar opcionalmente `Authorization: Bearer <token>` en herramientas QA como Postman/Thunder Client).
 - **Formato estándar de respuesta exitosa:**
   ```json
   {
@@ -38,11 +38,13 @@
 
 ## 2. Catálogo de Endpoints
 
-### 2.1 Autenticación (`/api/auth`) — Públicos salvo cierre/cambio
+### 2.1 Autenticación (`/api/auth`) — Públicos salvo sesión actual y cierre
 | Método | Ruta | Acceso | Descripción |
 | :-: | :--- | :--- | :--- |
-| `POST` | `/api/auth/registro` | Público | Crea cuenta (`rol = usuario`) y meta por defecto (8h). |
-| `POST` | `/api/auth/login` | Público | Valida credenciales y retorna JWT + perfil básico. |
+| `POST` | `/api/auth/registro` | Público | Crea cuenta (`rol = usuario`), meta por defecto (8h) y establece cookie `HttpOnly`. |
+| `POST` | `/api/auth/login` | Público | Valida credenciales, firma JWT en cookie `HttpOnly` y retorna perfil básico. |
+| `GET` | `/api/auth/me` | Usuario / Admin | Retorna el perfil del usuario autenticado según la cookie activa (usado por los Guards de Angular). |
+| `POST` | `/api/auth/logout` | Usuario / Admin | Limpia la cookie `HttpOnly` de sesión en el navegador. |
 | `POST` | `/api/auth/recuperar` | Público | Genera token temporal (30 min) y envía correo SMTP. |
 | `POST` | `/api/auth/restablecer` | Público | Valida token temporal y actualiza contraseña. |
 
@@ -53,13 +55,12 @@
   "contrasena": "MiPassword123"
 }
 ```
-**Response `200 OK`:**
+**Response `200 OK`** *(incluye cabecera `Set-Cookie: ms_token=<jwt>; HttpOnly; SameSite=Lax; Path=/`)*:
 ```json
 {
   "ok": true,
   "mensaje": "Inicio de sesión exitoso",
   "datos": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
     "usuario": {
       "id": 2,
       "nombre_completo": "Jhon Calderon",
@@ -133,7 +134,7 @@
     "periodo_dias": 7,
     "promedio_minutos": 450,
     "mejor_registro_minutos": 525,
-    "calidad_promedio_porcentaje": 82,
+    "calidad_promedio_porcentaje": 79,
     "calidad_etiqueta": "Buena",
     "serie_diaria": [
       { "dia": "L", "fecha": "2026-09-07", "horas": 6.8 },
@@ -173,7 +174,7 @@
 ---
 
 ### 2.7 Panel Administrativo (`/api/admin/*`) — Exclusivo Rol `admin`
-Todos estos endpoints requieren los middlewares `verificarToken` + `verificarRol('admin')`.
+Todos estos endpoints requieren los middlewares `verificarSesion` + `verificarRol('admin')`.
 
 | Método | Ruta | Descripción |
 | :-: | :--- | :--- |

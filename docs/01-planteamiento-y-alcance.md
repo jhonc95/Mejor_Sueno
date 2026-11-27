@@ -43,9 +43,9 @@ Desarrollar un aplicativo web responsivo llamado **Mejor Sueño** que permita a 
 
 ### 4.2 Objetivos específicos
 1. **Analizar y especificar** los requisitos funcionales, no funcionales y reglas de negocio del sistema mediante estándares IEEE 830, UML y Scrum.
-2. **Diseñar el modelo de datos relacional** en MySQL (3FN) capaz de almacenar usuarios, roles, metas, registros de sueño, alarmas, notificaciones, recomendaciones, novedades y conexiones con wearables.
-3. **Construir una interfaz web responsiva y accesible (WCAG 2.1 AA)** enfocada en claridad visual (*mobile-first*) y facilidad de uso diario.
-4. **Implementar una API REST segura** con Node.js y Express, autenticación JWT, cifrado de contraseñas y control de acceso por roles (`Usuario` y `Administrador`).
+2. **Diseñar el modelo de datos relacional** en PostgreSQL (3FN) gestionado con Prisma, capaz de almacenar usuarios, roles, metas, registros de sueño, alarmas, notificaciones, recomendaciones, novedades y conexiones con wearables.
+3. **Construir una interfaz web responsiva y accesible (WCAG 2.1 AA)** en Angular moderno (Standalone + Signals) enfocada en claridad visual (*mobile-first*) y facilidad de uso diario.
+4. **Implementar una API REST segura** con Node.js 24, Express 5 (TypeScript), Zod y Prisma, autenticación JWT en cookies `HttpOnly`, cifrado de contraseñas y control de acceso por roles (`Usuario` y `Administrador`).
 5. **Integrar módulos de valor agregado:** cálculo de estadísticas semanales, seguimiento de metas personales, gestión administrativa CRUD y sincronización modular con APIs de wearables (Google Fit / Fitbit).
 6. **Validar la calidad del aplicativo** mediante un plan de pruebas funcionales, de integración y de seguridad trazable a los requisitos.
 
@@ -87,9 +87,9 @@ Desarrollar un aplicativo web responsivo llamado **Mejor Sueño** que permita a 
 - Pasarelas de pago o planes de suscripción (el aplicativo es 100% gratuito para uso personal).
 
 ### 6.3 Fases de entrega sugeridas
-- **Fase 1 (Completada):** Maquetación HTML5/CSS3/JS responsiva de las vistas de usuario y validaciones básicas en cliente.
-- **Fase 2 (Núcleo Backend + BD):** API REST en Node.js/Express, base de datos MySQL, autenticación JWT, CRUD de registros de sueño, metas, alarmas, perfil y estadísticas dinámicas.
-- **Fase 3 (Contenido y Administración):** Panel administrativo CRUD de Recomendaciones, Novedades y Usuarios, más motor de notificaciones y recuperación SMTP.
+- **Fase 1 (Completada):** Documentación técnica integral y prototipo visual responsivo (12 vistas HTML5/CSS3/JS) con validaciones básicas en cliente.
+- **Fase 2 (Núcleo Full-Stack TypeScript):** API REST modular en Express 5 (TS) + Prisma + PostgreSQL, autenticación JWT con cookies `HttpOnly`, migración del prototipo a Angular moderno (Standalone + Signals) y núcleo personal (registros, metas, alarmas, perfil y estadísticas dinámicas).
+- **Fase 3 (Contenido y Administración):** Módulo administrativo en Angular (`/admin/*`) para CRUD de Recomendaciones, Novedades y Usuarios, motor de notificaciones y recuperación SMTP.
 - **Fase 4 (Integración Wearables y QA):** Conector OAuth 2.0 con Google Fit / Fitbit, importación de métricas biométricas y ejecución completa del plan de pruebas.
 
 ---

@@ -26,33 +26,41 @@
     </div>
 
     <ul class="lista-notificaciones">
-      <li class="fila no-leida">
-        <div>
-          <p class="fila-titulo">Nueva recomendación disponible</p>
-          <p class="fila-subtitulo">Revisa un nuevo consejo para mejorar tu sueño.</p>
-          <p class="fila-meta">Hoy, 8:00 a. m.</p>
-        </div>
+      <li>
+        <button type="button" class="fila no-leida">
+          <div>
+            <p class="fila-titulo">Nueva recomendación disponible <span class="visualmente-oculto estado-lectura">(Sin leer)</span></p>
+            <p class="fila-subtitulo">Revisa un nuevo consejo para mejorar tu sueño.</p>
+            <p class="fila-meta">Hoy, 8:00 a. m.</p>
+          </div>
+        </button>
       </li>
-      <li class="fila no-leida">
-        <div>
-          <p class="fila-titulo">Alarma próxima</p>
-          <p class="fila-subtitulo">Tu alarma "Despertar" suena en 30 minutos.</p>
-          <p class="fila-meta">Hoy, 6:00 a. m.</p>
-        </div>
+      <li>
+        <button type="button" class="fila no-leida">
+          <div>
+            <p class="fila-titulo">Alarma próxima <span class="visualmente-oculto estado-lectura">(Sin leer)</span></p>
+            <p class="fila-subtitulo">Tu alarma "Despertar" suena en 30 minutos.</p>
+            <p class="fila-meta">Hoy, 6:00 a. m.</p>
+          </div>
+        </button>
       </li>
-      <li class="fila">
-        <div>
-          <p class="fila-titulo">Registro guardado</p>
-          <p class="fila-subtitulo">Tu registro de sueño de anoche fue guardado.</p>
-          <p class="fila-meta">Ayer, 7:10 a. m.</p>
-        </div>
+      <li>
+        <button type="button" class="fila">
+          <div>
+            <p class="fila-titulo">Registro guardado <span class="visualmente-oculto estado-lectura">(Leída)</span></p>
+            <p class="fila-subtitulo">Tu registro de sueño de anoche fue guardado.</p>
+            <p class="fila-meta">Ayer, 7:10 a. m.</p>
+          </div>
+        </button>
       </li>
-      <li class="fila">
-        <div>
-          <p class="fila-titulo">Nueva novedad publicada</p>
-          <p class="fila-subtitulo">Hay una actualización disponible en Novedades.</p>
-          <p class="fila-meta">Hace 2 días</p>
-        </div>
+      <li>
+        <button type="button" class="fila">
+          <div>
+            <p class="fila-titulo">Nueva novedad publicada <span class="visualmente-oculto estado-lectura">(Leída)</span></p>
+            <p class="fila-subtitulo">Hay una actualización disponible en Novedades.</p>
+            <p class="fila-meta">Hace 2 días</p>
+          </div>
+        </button>
       </li>
     </ul>
   </main>

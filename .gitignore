@@ -1,0 +1,23 @@
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+.angular/
+
+# Variables de entorno y secretos locales
+.env
+.env.local
+.env.*.local
+
+# Logs y archivos temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Editores / IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/

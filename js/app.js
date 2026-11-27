@@ -197,6 +197,19 @@ function activarSelectorCalidad() {
 }
 
 /**
+ * Limpia los estados visuales y atributos ARIA de error de un formulario.
+ */
+function limpiarErroresFormulario(form) {
+  form.querySelectorAll(".con-error").forEach((el) => el.classList.remove("con-error"));
+  form.querySelectorAll("[aria-invalid='true']").forEach((el) => el.removeAttribute("aria-invalid"));
+  form.querySelectorAll(".mensaje-error").forEach((mensaje) => {
+    if (mensaje.dataset.textoOriginal) {
+      mensaje.textContent = mensaje.dataset.textoOriginal;
+    }
+  });
+}
+
+/**
  * Permite abrir el formulario de nueva alarma y agregar alarmas
  * demostrativas a la lista en alarmas.html.
  */
@@ -223,6 +236,7 @@ function activarGestionAlarmas() {
 
   botonCancelar?.addEventListener("click", () => {
     form.reset();
+    limpiarErroresFormulario(form);
     alternarFormulario(false);
   });
 
@@ -301,8 +315,14 @@ function activarEdicionPerfil() {
     panelEditar.hidden = !mostrar;
     botonEditar.setAttribute("aria-expanded", String(mostrar));
     if (mostrar) {
+      limpiarErroresFormulario(form);
       inputNombre.value = nombreTexto.textContent.trim();
       inputCorreo.value = correoTexto.textContent.trim();
+      const partesFecha = nacimientoTexto.textContent.trim().split("/");
+      if (partesFecha.length === 3) {
+        const [dia, mes, anio] = partesFecha;
+        inputNacimiento.value = `${anio}-${mes}-${dia}`;
+      }
       inputNombre.focus();
     }
   };
@@ -312,6 +332,7 @@ function activarEdicionPerfil() {
   });
 
   botonCancelar?.addEventListener("click", () => {
+    limpiarErroresFormulario(form);
     alternarEdicion(false);
   });
 
@@ -339,15 +360,21 @@ function activarNotificaciones() {
   const botonTodas = document.getElementById("btn-marcar-leidas");
   if (!lista) return;
 
+  const marcarComoLeida = (fila) => {
+    fila.classList.remove("no-leida");
+    const estado = fila.querySelector(".estado-lectura");
+    if (estado) estado.textContent = "(Leída)";
+  };
+
   lista.querySelectorAll(".fila").forEach((fila) => {
     fila.addEventListener("click", () => {
-      fila.classList.remove("no-leida");
+      marcarComoLeida(fila);
     });
   });
 
   botonTodas?.addEventListener("click", () => {
     lista.querySelectorAll(".fila.no-leida").forEach((fila) => {
-      fila.classList.remove("no-leida");
+      marcarComoLeida(fila);
     });
   });
 }

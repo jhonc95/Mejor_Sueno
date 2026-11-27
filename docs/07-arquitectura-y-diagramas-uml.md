@@ -1,68 +1,69 @@
 # 07. Arquitectura Técnica Óptima y Diagramas UML
 
-## 1. Selección de la pila tecnológica óptima (Eficiencia + Claridad para Aprendices)
+## 1. Selección de la pila tecnológica óptima (TypeScript Full-Stack + Claridad para Aprendices)
 
-Para un proyecto formativo donde es fundamental que **un aprendiz pueda leer y comprender cada archivo línea por línea**, sin capas «mágicas» innecesarias pero manteniendo buenas prácticas de la industria, la arquitectura óptima recomendada es **JavaScript Full-Stack limpio + SQL explícito**:
+Para lograr un equilibrio real entre **eficiencia, empleabilidad y comprensión línea por línea sin sobreingeniería**, la arquitectura definitiva de **Mejor Sueño** utiliza **TypeScript de punta a punta** con piezas modernas, simples y bien estructuradas:
 
-| Capa | Tecnología recomendada | Por qué es la opción óptima |
+| Capa | Tecnología elegida | Por qué es la opción óptima |
 | :--- | :--- | :--- |
-| **Frontend** | **HTML5 + CSS3 + JavaScript Vanilla (ES6+ modular)** | Reutiliza directamente las 12 vistas actuales, elimina compiladores/bundlers complejos (Webpack/Vite) y permite ver exactamente cómo `fetch()` consume la API y manipula el DOM. |
-| **Backend** | **Node.js (LTS) + Express.js** | Usa el **mismo lenguaje (JavaScript)** del frontend, tiene sintaxis clara y directa, y es estándar laboral para APIs REST rápidas. |
-| **Base de datos** | **MySQL 8 + `mysql2/promise`** | En lugar de un ORM pesado (Sequelize/Prisma) que oculta las consultas, `mysql2` con sentencias parametrizadas (`?`) enseña SQL real, evita SQL Injection y mantiene un rendimiento excelente. |
-| **Autenticación** | **`bcryptjs` + `jsonwebtoken` (JWT)** | Solo 2 librerías estándar, fáciles de leer en menos de 40 líneas de middleware para proteger rutas y roles (`usuario` / `admin`). |
-| **Correo SMTP** | **`nodemailer`** | Librería sencilla y estándar para enviar correos de recuperación de contraseña (compatible con Gmail, Mailtrap o Brevo). |
-| **Wearables** | **Módulo desacoplado (`services/wearables.service.js`)** | Encapsula OAuth 2.0 + llamadas `fetch` nativas de Node.js hacia Google Fit / Fitbit, sin contaminar el resto del backend. |
+| **Frontend** | **Angular moderno (Standalone + Signals + `@if`/`@for` + `inject()`)** | Incluye Router, Formularios Reactivos, `HttpClient`, Interceptores y Guards de fábrica sin `NgModules` ni `NgRx`. Reutiliza al 100% `estilos.css` y elimina la duplicación del menú mediante un único `NavLayoutComponent`. |
+| **Backend** | **Node.js 24 LTS + Express 5 (TypeScript)** | Explícito y directo: cero decoradores ocultos. Express 5 captura errores `async` automáticamente y Node 24 aporta `node --test`, `fetch()` y `node:crypto` de forma nativa. |
+| **Validación** | **Zod** | Valida correos, contraseñas, rangos (`30–220 lpm`) y enums en esquemas declarativos de pocas líneas con mensajes claros y tipos inferidos automáticamente. |
+| **Base de datos** | **PostgreSQL 16+ + Prisma ORM** | `schema.prisma` actúa como documentación viva del MER en 3FN, genera migraciones SQL reales (`prisma/migrations/`), previene inyección SQL y entrega tipos exactos en todo el backend. |
+| **Autenticación** | **JWT en cookie `HttpOnly` (`jsonwebtoken` + `cookie-parser`) + `bcryptjs`** | Más seguro que `localStorage` frente a XSS y más simple en el frontend: Angular envía la cookie automáticamente (`withCredentials: true`) sin manipular tokens manualmente. |
+| **Correo SMTP** | **`nodemailer`** | Librería estándar y sencilla para correos de recuperación de contraseña (Mailtrap, Brevo o Gmail). |
+| **Wearables** | **Módulo desacoplado (`modules/wearables/`)** | Encapsula OAuth 2.0 + `fetch()` nativo de Node.js + cifrado AES-256-GCM con `node:crypto`. |
 
 ### Comparativa rápida frente a otras alternativas
 
-| Criterio | **Opción elegida (Vanilla JS + Express + MySQL2)** | React + TypeScript + Prisma | PHP / Laravel | Java / Spring Boot |
+| Criterio | **Opción elegida (Angular moderno + Express 5 TS + Prisma + PostgreSQL)** | HTML Vanilla + Express + MySQL | NestJS + Angular + PostgreSQL | Python FastAPI + React |
 | :--- | :---: | :---: | :---: | :---: |
-| Curva de aprendizaje para principiantes | **Muy baja (un solo lenguaje)** | Media-Alta (JSX, hooks, tipos, ORM) | Media (dos lenguajes + Artisan/Eloquent) | Alta (anotaciones, Maven, JPA) |
-| Transparencia línea por línea | **Excelente** | Media (mucha abstracción) | Media (mucha «magia» del framework) | Baja-Media |
-| Eficiencia en proyectos pequeños/medianos | **Alta** | Alta | Alta | Alta (mayor consumo RAM) |
-| Compatibilidad con el prototipo actual | **100% directa** | Requiere reescribir todo el frontend | Requiere migrar a Blade o separar API | Requiere proyecto separado |
+| Lenguaje único y tipado de extremo a extremo | **Sí (100% TypeScript)** | No (JS sin tipos) | Sí (TypeScript) | No (Python + TS) |
+| Claridad línea por línea en backend | **Muy alta (Express directo)** | Muy alta | Media (mucha abstracción/DI) | Alta |
+| Mantenibilidad del frontend y Panel Admin | **Muy alta (componentes + Guards)** | Baja (HTML duplicado y DOM manual) | Muy alta | Muy alta |
+| Pertinencia laboral (LATAM / SENA ADSO) | **Muy alta** | Media | Muy alta | Muy alta |
 
 ---
 
-## 2. Arquitectura por Capas (Separación de Responsabilidades)
+## 2. Arquitectura Modular Simétrica (Vertical Slices)
 
-Para que el código sea limpio y fácil de mantener, el backend se divide en **4 capas simples**, cada una con una única responsabilidad:
+En lugar de dispersar una misma funcionalidad por múltiples carpetas globales, tanto el backend (`backend/src/modules/`) como el frontend (`frontend/src/app/features/`) se organizan **por módulo funcional con nombres espejo**:
 
-1. **Rutas (`routes/`):** Solo definen URLs, método HTTP y middlewares de seguridad (`verificarToken`, `verificarRol`).
-2. **Controladores (`controllers/`):** Reciben `req`, validan los datos de entrada, llaman al servicio y envían la respuesta JSON (`res.status().json()`).
-3. **Servicios (`services/`):** Contienen las reglas de negocio (ej. calcular minutos cruzando medianoche, evaluar cumplimiento de metas, calcular porcentaje de calidad, sincronizar wearable).
-4. **Repositorios (`repositories/`):** Única capa que escribe y ejecuta consultas SQL parametrizadas contra MySQL.
+1. **En cada módulo del backend (`modules/<nombre>/`):**
+   - `*.schema.ts` — Reglas de validación de entrada con **Zod**.
+   - `*.service.ts` — Reglas de negocio puras + acceso a datos vía **Prisma** (fácil de leer y probar).
+   - `*.routes.ts` — Definición de endpoints HTTP, middlewares de rol y respuestas JSON.
+2. **En cada módulo del frontend (`features/<nombre>/`):**
+   - Componentes Standalone de Angular con **Signals**, conectados a `core/api.service.ts` y protegidos por `authGuard` / `adminGuard`.
 
 ```mermaid
 flowchart TB
-    subgraph Cliente["Frontend (Navegador Web - Movil y Escritorio)"]
-        UI["Vistas HTML5 + estilos.css"]
-        JS["Modulos JS (api.js, auth.js, sueno.js, admin.js)"]
+    subgraph Cliente["Frontend SPA (Angular moderno — Standalone + Signals)"]
+        UI["Features (auth, dashboard, registro, estadisticas, alarmas, perfil, admin)"]
+        Core["Core (api.service, auth.service, authGuard, adminGuard)"]
+        Shared["Shared (NavLayout unico + estilos.css)"]
     end
 
-    subgraph Servidor["Backend API REST (Node.js + Express)"]
-        MW["Middlewares (CORS, JSON, verificarToken, verificarRol)"]
-        Rutas["Capa de Rutas (routes/*.routes.js)"]
-        Ctrl["Capa de Controladores (controllers/*.controller.js)"]
-        Serv["Capa de Servicios (services/*.service.js)"]
-        Repo["Capa de Repositorios SQL (repositories/*.repo.js)"]
+    subgraph Servidor["Backend API REST (Node.js 24 + Express 5 + TypeScript)"]
+        MW["Middlewares (CORS, cookie-parser, verificarSesion, verificarRol, errorHandler)"]
+        Mods["Modulos (src/modules/*: routes -> Zod schema -> service)"]
+        Lib["Lib (prisma.ts, jwt.ts, correo.ts, crypto.ts)"]
     end
 
     subgraph Datos["Persistencia y Servicios Externos"]
-        DB[("MySQL 8 (mejor_sueno)")]
+        DB[("PostgreSQL 16+ (mejor_sueno)")]
         SMTP["Servidor SMTP (Nodemailer)"]
         Wear["API Wearable (Google Fit / Fitbit)"]
     end
 
-    UI --> JS
-    JS -->|HTTP JSON + Bearer JWT| MW
-    MW --> Rutas
-    Rutas --> Ctrl
-    Ctrl --> Serv
-    Serv --> Repo
-    Repo -->|mysql2 SQL parametrizado| DB
-    Serv -->|Recuperacion clave| SMTP
-    Serv -->|OAuth 2.0 + REST| Wear
+    UI --> Shared
+    UI --> Core
+    Core -->|HTTP JSON + Cookie HttpOnly| MW
+    MW --> Mods
+    Mods --> Lib
+    Lib -->|Prisma ORM| DB
+    Lib -->|Recuperacion clave| SMTP
+    Mods -->|OAuth 2.0 + fetch nativo| Wear
 ```
 
 ---
@@ -71,40 +72,62 @@ flowchart TB
 
 ```text
 Mejor_Sueno/
-├── docs/                           # Documentación técnica y script SQL
+├── docs/                           # Documentación técnica ADSO y script PostgreSQL de referencia
 │   ├── README.md
 │   ├── 01-planteamiento-y-alcance.md ... 10-plan-de-pruebas-y-trazabilidad.md
 │   └── sql/mejor_sueno.sql
-├── public/                         # Frontend estático (los archivos actuales)
-│   ├── index.html, login.html, signup.html, forgot-password.html
-│   ├── dashboard.html, registro.html, estadisticas.html, alarmas.html, perfil.html
-│   ├── notificaciones.html, recomendaciones.html, novedades.html
-│   ├── admin/                      # Vistas del panel administrativo
-│   │   ├── panel.html
-│   │   ├── recomendaciones.html
-│   │   ├── novedades.html
-│   │   └── usuarios.html
-│   ├── css/estilos.css
-│   └── js/
-│       ├── app.js                  # Utilidades globales, navegación y validaciones
-│       ├── api.js                  # Cliente fetch centralizado con cabecera JWT
-│       └── modulos/                # Scripts específicos por vista (sueno, alarmas, etc.)
-├── src/                            # Backend Node.js + Express
-│   ├── app.js                      # Configuración Express y montaje de rutas
-│   ├── server.js                   # Punto de entrada (escucha en PORT)
-│   ├── config/
-│   │   ├── db.js                   # Pool de conexiones mysql2/promise
-│   │   └── correo.js               # Configuración transporter Nodemailer
-│   ├── middlewares/
-│   │   ├── auth.middleware.js      # Verificación JWT y roles (usuario / admin)
-│   │   └── error.middleware.js     # Manejo centralizado de errores
-│   ├── routes/                     # auth, sueno, metas, estadisticas, alarmas, admin, wearables
-│   ├── controllers/                # Un controlador por módulo
-│   ├── services/                   # Lógica de negocio pura (fácil de probar)
-│   └── repositories/               # Consultas SQL parametrizadas
-├── .env.example                    # Plantilla de variables de entorno (sin secretos)
+├── backend/                        # API REST — Node.js 24 + Express 5 (TS) + Prisma + Zod
+│   ├── prisma/
+│   │   ├── schema.prisma           # Fuente de verdad de las 10 tablas en 3FN
+│   │   ├── migrations/             # Migraciones SQL generadas por Prisma
+│   │   └── seed.ts                 # Datos semilla con hashes reales (bcryptjs)
+│   ├── src/
+│   │   ├── server.ts               # Punto de entrada (escucha en PORT)
+│   │   ├── app.ts                  # Configuración Express, CORS, cookies y montaje de módulos
+│   │   ├── lib/
+│   │   │   ├── prisma.ts           # Instancia única de PrismaClient
+│   │   │   ├── jwt.ts              # Firma y verificación JWT + opciones de cookie HttpOnly
+│   │   │   ├── correo.ts           # Transporter Nodemailer
+│   │   │   └── crypto.ts           # Cifrado AES-256-GCM y hashes SHA-256 (node:crypto)
+│   │   ├── middlewares/
+│   │   │   ├── auth.middleware.ts  # verificarSesion (cookie JWT) y verificarRol('admin')
+│   │   │   └── error.middleware.ts # Manejo centralizado de errores (Zod, Prisma y negocio)
+│   │   └── modules/                # 1 carpeta por funcionalidad (routes + service + schema)
+│   │       ├── auth/
+│   │       ├── perfil/             # Perfil personal + metas de sueño
+│   │       ├── sueno/              # Registros + cálculo duración + cumplimiento de meta
+│   │       ├── estadisticas/
+│   │       ├── alarmas/
+│   │       ├── notificaciones/
+│   │       ├── contenido/          # Recomendaciones y novedades públicas
+│   │       ├── wearables/
+│   │       └── admin/              # CRUD recomendaciones, novedades y usuarios
+│   ├── tests/                      # Pruebas unitarias nativas con `node --test`
+│   ├── .env.example                # Plantilla de variables de entorno (sin secretos)
+│   ├── tsconfig.json
+│   └── package.json
+├── frontend/                       # SPA — Angular moderno (Standalone + Signals + TypeScript)
+│   ├── src/
+│   │   ├── styles.css              # Reutiliza css/estilos.css íntegro
+│   │   └── app/
+│   │       ├── app.routes.ts       # Rutas SPA con lazy loading y Guards
+│   │       ├── core/               # api.service.ts, auth.service.ts, auth.guard.ts, admin.guard.ts
+│   │       ├── shared/             # nav-layout.component.ts (1 solo menú), alertas, tarjetas
+│   │       └── features/           # Espejo 1:1 del backend
+│   │           ├── auth/           # bienvenida, login, signup, forgot-password, reset-password
+│   │           ├── dashboard/
+│   │           ├── registro/
+│   │           ├── estadisticas/
+│   │           ├── alarmas/
+│   │           ├── perfil/         # perfil + metas + wearables
+│   │           ├── notificaciones/
+│   │           ├── recomendaciones/
+│   │           ├── novedades/
+│   │           └── admin/          # panel, recomendaciones, novedades, usuarios
+│   ├── angular.json
+│   └── package.json
 ├── .gitignore
-└── package.json
+└── README.md
 ```
 
 ---
@@ -217,26 +240,27 @@ classDiagram
 
 ## 5. Diagramas de Secuencia (UML)
 
-### 5.1 Secuencia: Inicio de Sesión con JWT
+### 5.1 Secuencia: Inicio de Sesión con JWT en Cookie `HttpOnly`
 
 ```mermaid
 sequenceDiagram
     actor U as Usuario
-    participant FE as Frontend (login.html)
-    participant API as Express AuthController
-    participant DB as MySQL (usuarios)
+    participant FE as Angular (/login)
+    participant API as Express AuthModule (Zod + Service)
+    participant DB as PostgreSQL (via Prisma)
 
     U->>FE: Ingresa correo y contrasena y envia
-    FE->>FE: Valida formato y campos requeridos
+    FE->>FE: Valida ReactiveForm
     FE->>API: POST /api/auth/login (correo, contrasena)
-    API->>DB: SELECT usuario + rol WHERE correo = ?
+    API->>API: Valida payload con Zod
+    API->>DB: prisma.usuario.findUnique({ where: { correo }, include: { rol } })
     DB-->>API: Registro del usuario
     API->>API: Verifica estado activo y bcrypt.compare()
     alt Credenciales validas
-        API->>API: Firma token JWT (id, rol, exp 24h)
-        API-->>FE: 200 OK (token, perfil)
-        FE->>FE: Guarda token y redirige segun rol
-        FE-->>U: Muestra Dashboard o Panel Admin
+        API->>API: Firma JWT (id, rol, exp 24h) y asigna Set-Cookie HttpOnly
+        API-->>FE: 200 OK (perfil usuario)
+        FE->>FE: Actualiza AuthService (Signal) y redirige segun rol
+        FE-->>U: Muestra /dashboard o /admin
     else Credenciales invalidas
         API-->>FE: 401 Unauthorized
         FE-->>U: Muestra mensaje de error
@@ -248,23 +272,23 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor U as Usuario
-    participant FE as Frontend (registro.html)
-    participant API as SuenoController y Service
-    participant DB as MySQL
+    participant FE as Angular (/registro)
+    participant API as SuenoModule (Zod + Service)
+    participant DB as PostgreSQL (via Prisma)
 
     U->>FE: Completa formulario y pulsa Guardar
-    FE->>API: POST /api/sueno (Bearer JWT + datos)
-    API->>API: Valida campos y calcula duracion_minutos
-    API->>DB: INSERT INTO registros_sueno
-    DB-->>API: id_registro creado
-    API->>DB: SELECT meta activa FROM metas_sueno
+    FE->>API: POST /api/sueno (Cookie HttpOnly + datos)
+    API->>API: Valida con Zod y calcula duracion_minutos
+    API->>DB: prisma.registroSueno.create(...)
+    DB-->>API: registro creado
+    API->>DB: prisma.metaSueno.findFirst({ where: { usuarioId, activa: true } })
     DB-->>API: horas_objetivo (ej. 8.0h)
     API->>API: Calcula porcentaje de cumplimiento
     opt Meta alcanzada
-        API->>DB: INSERT INTO notificaciones (tipo=meta)
+        API->>DB: prisma.notificacion.create({ tipo: 'meta' })
     end
     API-->>FE: 201 Created (registro + resumenMeta)
-    FE-->>U: Muestra confirmacion y limpia formulario
+    FE-->>U: Muestra confirmacion y actualiza lista
 ```
 
 ### 5.3 Secuencia: Sincronización con Wearable (Google Fit / Fitbit)
@@ -272,20 +296,20 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor U as Usuario
-    participant FE as Frontend (perfil.html)
+    participant FE as Angular (/perfil)
     participant API as WearablesService
     participant EXT as API Google Fit / Fitbit
-    participant DB as MySQL
+    participant DB as PostgreSQL (via Prisma)
 
     U->>FE: Pulsa Sincronizar ahora
-    FE->>API: POST /api/wearables/sincronizar (Bearer JWT)
-    API->>DB: SELECT tokens cifrados de dispositivos_wearable
-    DB-->>API: access_token y refresh_token
-    API->>EXT: GET sesiones de sueno y frecuencia cardiaca
+    FE->>API: POST /api/wearables/google_fit/sincronizar (Cookie HttpOnly)
+    API->>DB: prisma.dispositivoWearable.findUnique(...)
+    DB-->>API: access_token y refresh_token cifrados
+    API->>EXT: GET sesiones de sueno y frecuencia cardiaca (fetch nativo)
     alt Respuesta exitosa
         EXT-->>API: JSON sesiones y lpm
         API->>DB: Upsert en registros_sueno (sin tocar manuales)
-        API->>DB: UPDATE ultima_sincronizacion
+        API->>DB: Actualiza ultima_sincronizacion
         API-->>FE: 200 OK (cantidad importada)
         FE-->>U: Muestra resumen de sesiones sincronizadas
     else Error externo

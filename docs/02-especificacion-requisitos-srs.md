@@ -6,7 +6,7 @@
 Este documento especifica de forma completa, verificable y sin ambigüedades los requisitos funcionales, requisitos no funcionales y reglas de negocio del aplicativo web **Mejor Sueño**, tomando como referencia la estructura del estándar **IEEE 830**.
 
 ### 1.2 Perspectiva del producto
-**Mejor Sueño** es una aplicación web cliente-servidor con frontend responsivo (HTML5/CSS3/JS) que consume una API REST en Node.js/Express conectada a una base de datos relacional MySQL 8, con integraciones externas hacia un servidor SMTP y APIs de dispositivos wearables (Google Fit / Fitbit).
+**Mejor Sueño** es una aplicación web cliente-servidor en TypeScript de punta a punta: un frontend SPA responsivo en **Angular moderno** (Standalone + Signals) que consume una API REST modular en **Node.js 24 / Express 5** con validación **Zod** y **Prisma ORM** sobre **PostgreSQL 16+**, con integraciones externas hacia un servidor SMTP y APIs de dispositivos wearables (Google Fit / Fitbit).
 
 ---
 
@@ -16,8 +16,8 @@ Este documento especifica de forma completa, verificable y sin ambigüedades los
 | ID | Nombre | Descripción | Prioridad | Actor |
 | :-: | :--- | :--- | :-: | :--- |
 | **RF-01** | Registro de usuario | El sistema debe permitir a un visitante crear una cuenta ingresando nombre completo, correo electrónico único, contraseña (mínimo 8 caracteres) y confirmación de contraseña. | Alta | Visitante |
-| **RF-02** | Inicio de sesión | El sistema debe autenticar a usuarios y administradores mediante correo y contraseña, emitiendo un token JWT con expiración controlada. | Alta | Usuario / Admin |
-| **RF-03** | Cierre de sesión | El sistema debe permitir cerrar la sesión activa eliminando el token del cliente y redirigiendo a la pantalla de bienvenida o login. | Alta | Usuario / Admin |
+| **RF-02** | Inicio de sesión | El sistema debe autenticar a usuarios y administradores mediante correo y contraseña, emitiendo un token JWT con expiración controlada en una cookie `HttpOnly`. | Alta | Usuario / Admin |
+| **RF-03** | Cierre de sesión | El sistema debe permitir cerrar la sesión activa invalidando/limpiando la cookie `HttpOnly` desde el servidor (`POST /api/auth/logout`) y redirigiendo a bienvenida o login. | Alta | Usuario / Admin |
 | **RF-04** | Recuperación de contraseña | El sistema debe permitir solicitar un enlace/código de restablecimiento de contraseña enviado vía SMTP con vigencia limitada (30 minutos) y uso único. | Alta | Visitante |
 | **RF-05** | Control de acceso por rol | El sistema debe restringir las rutas y vistas administrativas únicamente a usuarios autenticados con rol `admin`. | Alta | Sistema |
 
@@ -74,17 +74,17 @@ Este documento especifica de forma completa, verificable y sin ambigüedades los
 | ID | Categoría | Requisito medible |
 | :-: | :--- | :--- |
 | **RNF-01** | **Seguridad — Contraseñas** | Las contraseñas deben almacenarse exclusivamente como hashes seguros con `bcryptjs` (mínimo 10 rondas de salt), nunca en texto plano. |
-| **RNF-02** | **Seguridad — Consultas SQL** | El 100% de las consultas a MySQL deben ejecutarse mediante sentencias preparadas/parametrizadas (`?`) para prevenir inyección SQL. |
-| **RNF-03** | **Seguridad — Tokens y Wearables** | Las rutas privadas exigirán JWT válido en cabecera `Authorization: Bearer`. Los tokens OAuth de wearables se almacenarán cifrados en servidor y nunca se expondrán al frontend. |
+| **RNF-02** | **Seguridad — Consultas y Validación** | El 100% de las consultas a PostgreSQL deben ejecutarse mediante **Prisma ORM** (consultas parametrizadas seguras) para prevenir inyección SQL, y todas las entradas HTTP deben validarse con esquemas **Zod**. |
+| **RNF-03** | **Seguridad — Tokens y Wearables** | Las rutas privadas exigirán JWT válido enviado en cookie `HttpOnly` (`SameSite=Lax`, `Secure` en producción). Los tokens OAuth de wearables se almacenarán cifrados con AES-256-GCM en servidor y nunca se expondrán al frontend. |
 | **RNF-04** | **Usabilidad y Diseño Responsivo** | La interfaz debe adaptarse correctamente a pantallas desde `320px` (móvil) hasta `1920px` (escritorio), usando barra inferior en móvil (`< 900px`) y barra lateral fija en escritorio (`>= 900px`). |
 | **RNF-05** | **Accesibilidad** | El aplicativo debe cumplir criterios clave de **WCAG 2.1 Nivel AA**: enlaces de salto (`.skip-link`), foco visible (`:focus-visible`), contraste mínimo `4.5:1`, navegación por teclado, atributos ARIA y respeto a `prefers-reduced-motion`. |
 | **RNF-06** | **Rendimiento** | Las respuestas de la API para consultas estándar (dashboard, registros, estadísticas) deben completarse en menos de `500 ms` bajo carga normal (< 100 usuarios concurrentes). |
-| **RNF-07** | **Mantenibilidad y Claridad** | El código debe organizarse en módulos pequeños y legibles (HTML semántico, CSS centralizado con variables, JS modular y capas limpias en Express) para facilitar la lectura por aprendices. |
+| **RNF-07** | **Mantenibilidad y Claridad** | El código debe usar TypeScript de punta a punta con estructura modular simétrica (`backend/src/modules/` y `frontend/src/app/features/`), Angular moderno (Standalone + Signals, sin `NgModules` ni `NgRx`) y archivos cortos fáciles de leer por aprendices. |
 | **RNF-08** | **Compatibilidad** | Debe funcionar correctamente en las versiones recientes de Google Chrome, Microsoft Edge, Mozilla Firefox y Safari móvil. |
 | **RNF-09** | **Disponibilidad y Tolerancia a Fallos** | Si la API de Google Fit/Fitbit o el servidor SMTP falla, la aplicación principal debe seguir operando sin caídas, mostrando un mensaje claro al usuario. |
-| **RNF-10** | **Integridad de Datos** | La base de datos debe garantizar integridad referencial mediante llaves foráneas (`FOREIGN KEY`), restricciones `CHECK` y codificación `utf8mb4`. |
+| **RNF-10** | **Integridad de Datos** | PostgreSQL y Prisma deben garantizar integridad referencial mediante llaves foráneas (`FOREIGN KEY`), restricciones `CHECK`, tipos `ENUM`, codificación `UTF-8` y migraciones versionadas. |
 | **RNF-11** | **Privacidad** | Cada usuario solo puede consultar, modificar o eliminar sus propios registros de sueño, metas, alarmas, notificaciones y conexiones wearable (aislamiento por `usuario_id`). |
-| **RNF-12** | **Portabilidad** | Toda configuración sensible (credenciales MySQL, secreto JWT, SMTP, llaves OAuth) debe gestionarse mediante variables de entorno (`.env`). |
+| **RNF-12** | **Portabilidad** | Toda configuración sensible (`DATABASE_URL` de PostgreSQL, secreto JWT, SMTP, llaves OAuth) debe gestionarse mediante variables de entorno (`.env`). |
 
 ---
 
