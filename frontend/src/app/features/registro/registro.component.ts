@@ -65,7 +65,10 @@ import { SuenoService } from '../../core/sueno.service';
                 [value]="opcion"
                 formControlName="calidad_sueno"
               />
-              <label [for]="'calidad-' + opcion">{{ opcion }}</label>
+              <label
+                [for]="'calidad-' + opcion"
+                [class.seleccionada]="form.controls.calidad_sueno.value === opcion"
+              >{{ opcion }}</label>
             }
           </div>
           <span class="mensaje-error">Selecciona la calidad de tu sueño.</span>
