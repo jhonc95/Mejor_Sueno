@@ -1,0 +1,233 @@
+// Esquema relacional de Mejor Sueño (PostgreSQL 16+ en 3FN)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EstadoUsuario {
+  activo
+  inactivo
+
+  @@map("estado_usuario")
+}
+
+enum CalidadSueno {
+  Mala
+  Regular
+  Buena
+  Excelente
+
+  @@map("calidad_sueno_enum")
+}
+
+enum OrigenDatos {
+  manual
+  google_fit
+  fitbit
+
+  @@map("origen_datos_enum")
+}
+
+enum CategoriaRecomendacion {
+  Habito  @map("Hábito")
+  Rutina  @map("Rutina")
+  Entorno @map("Entorno")
+
+  @@map("categoria_recomendacion")
+}
+
+enum EstadoPublicacion {
+  Borrador
+  Publicado
+
+  @@map("estado_publicacion")
+}
+
+enum TipoNotificacion {
+  recomendacion
+  alarma
+  registro
+  novedad
+  meta
+
+  @@map("tipo_notificacion")
+}
+
+enum ProveedorWearable {
+  google_fit
+  fitbit
+
+  @@map("proveedor_wearable")
+}
+
+enum EstadoWearable {
+  conectado
+  expirado
+  desconectado
+
+  @@map("estado_wearable")
+}
+
+model Rol {
+  id          Int       @id @default(autoincrement())
+  nombre      String    @unique @db.VarChar(30)
+  descripcion String?   @db.VarChar(150)
+  usuarios    Usuario[]
+
+  @@map("roles")
+}
+
+model Usuario {
+  id              Int           @id @default(autoincrement())
+  rolId           Int           @default(1) @map("rol_id")
+  nombreCompleto  String        @map("nombre_completo") @db.VarChar(120)
+  correo          String        @unique @db.VarChar(150)
+  contrasenaHash  String        @map("contrasena_hash") @db.VarChar(255)
+  fechaNacimiento DateTime?     @map("fecha_nacimiento") @db.Date
+  estado          EstadoUsuario @default(activo)
+  fechaRegistro   DateTime      @default(now()) @map("fecha_registro") @db.Timestamptz()
+  actualizadoEn   DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  rol             Rol                   @relation(fields: [rolId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  metas           MetaSueno[]
+  registrosSueno  RegistroSueno[]
+  alarmas         Alarma[]
+  notificaciones  Notificacion[]
+  wearables       DispositivoWearable[]
+  tokensRecup     TokenRecuperacion[]
+  recomendaciones Recomendacion[]
+  novedades       Novedad[]
+
+  @@map("usuarios")
+}
+
+model MetaSueno {
+  id                    Int       @id @default(autoincrement())
+  usuarioId             Int       @map("usuario_id")
+  horasObjetivo         Decimal   @default(8.00) @map("horas_objetivo") @db.Decimal(4, 2)
+  horaDormirObjetivo    DateTime? @map("hora_dormir_objetivo") @db.Time()
+  horaDespertarObjetivo DateTime? @map("hora_despertar_objetivo") @db.Time()
+  activa                Boolean   @default(true)
+  actualizadoEn         DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([usuarioId, activa], map: "idx_metas_usuario_activa")
+  @@map("metas_sueno")
+}
+
+model RegistroSueno {
+  id                 Int          @id @default(autoincrement())
+  usuarioId          Int          @map("usuario_id")
+  fecha              DateTime     @db.Date
+  horaDormir         DateTime     @map("hora_dormir") @db.Time()
+  horaDespertar      DateTime     @map("hora_despertar") @db.Time()
+  duracionMinutos    Int          @map("duracion_minutos") @db.SmallInt
+  frecuenciaCardiaca Int?         @map("frecuencia_cardiaca") @db.SmallInt
+  calidadSueno       CalidadSueno @map("calidad_sueno")
+  origenDatos        OrigenDatos  @default(manual) @map("origen_datos")
+  observaciones      String?      @db.Text
+  creadoEn           DateTime     @default(now()) @map("creado_en") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([usuarioId, fecha(sort: Desc)], map: "idx_registros_usuario_fecha")
+  @@map("registros_sueno")
+}
+
+model Alarma {
+  id             Int      @id @default(autoincrement())
+  usuarioId      Int      @map("usuario_id")
+  hora           DateTime @db.Time()
+  etiqueta       String   @db.VarChar(80)
+  diasRepeticion String   @default("Todos los días") @map("dias_repeticion") @db.VarChar(40)
+  activa         Boolean  @default(true)
+  creadoEn       DateTime @default(now()) @map("creado_en") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([usuarioId, activa], map: "idx_alarmas_usuario")
+  @@map("alarmas")
+}
+
+model Recomendacion {
+  id               Int                    @id @default(autoincrement())
+  autorId          Int?                   @map("autor_id")
+  categoria        CategoriaRecomendacion
+  titulo           String                 @db.VarChar(150)
+  descripcion      String                 @db.Text
+  estado           EstadoPublicacion      @default(Borrador)
+  fechaPublicacion DateTime?              @map("fecha_publicacion") @db.Timestamptz()
+  creadoEn         DateTime               @default(now()) @map("creado_en") @db.Timestamptz()
+
+  autor Usuario? @relation(fields: [autorId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  @@index([estado, fechaPublicacion(sort: Desc)], map: "idx_recomendaciones_estado")
+  @@map("recomendaciones")
+}
+
+model Novedad {
+  id               Int               @id @default(autoincrement())
+  autorId          Int?              @map("autor_id")
+  titulo           String            @db.VarChar(150)
+  descripcion      String            @db.Text
+  estado           EstadoPublicacion @default(Borrador)
+  fechaPublicacion DateTime?         @map("fecha_publicacion") @db.Timestamptz()
+  creadoEn         DateTime          @default(now()) @map("creado_en") @db.Timestamptz()
+
+  autor Usuario? @relation(fields: [autorId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  @@index([estado, fechaPublicacion(sort: Desc)], map: "idx_novedades_estado")
+  @@map("novedades")
+}
+
+model Notificacion {
+  id        Int              @id @default(autoincrement())
+  usuarioId Int              @map("usuario_id")
+  tipo      TipoNotificacion
+  titulo    String           @db.VarChar(120)
+  mensaje   String           @db.VarChar(255)
+  leida     Boolean          @default(false)
+  creadoEn  DateTime         @default(now()) @map("creado_en") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([usuarioId, leida, creadoEn(sort: Desc)], map: "idx_notif_usuario_leida")
+  @@map("notificaciones")
+}
+
+model DispositivoWearable {
+  id                   Int               @id @default(autoincrement())
+  usuarioId            Int               @map("usuario_id")
+  proveedor            ProveedorWearable
+  cuentaExternaId      String?           @map("cuenta_externa_id") @db.VarChar(120)
+  accessTokenCifrado   String            @map("access_token_cifrado") @db.Text
+  refreshTokenCifrado  String?           @map("refresh_token_cifrado") @db.Text
+  tokenExpiraEn        DateTime?         @map("token_expira_en") @db.Timestamptz()
+  estado               EstadoWearable    @default(conectado)
+  ultimaSincronizacion DateTime?         @map("ultima_sincronizacion") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([usuarioId, proveedor], map: "uq_usuario_proveedor")
+  @@map("dispositivos_wearable")
+}
+
+model TokenRecuperacion {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int      @map("usuario_id")
+  tokenHash String   @unique @map("token_hash") @db.VarChar(255)
+  expiraEn  DateTime @map("expira_en") @db.Timestamptz()
+  usado     Boolean  @default(false)
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz()
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([expiraEn, usado], map: "idx_tokens_expira")
+  @@map("tokens_recuperacion")
+}
