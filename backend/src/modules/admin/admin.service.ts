@@ -1,0 +1,235 @@
+import { EstadoPublicacion, EstadoUsuario, TipoNotificacion } from "@prisma/client";
+import { AppError } from "../../lib/errores.js";
+import { restarDiasUtc } from "../../lib/fechas.js";
+import { prisma } from "../../lib/prisma.js";
+import { CATEGORIA_A_PRISMA, PRISMA_A_CATEGORIA } from "../contenido/contenido.routes.js";
+import type { NovedadAdminInput, RecomendacionAdminInput } from "./admin.schema.js";
+
+/**
+ * Envía una notificación masiva a todos los usuarios activos con rol 'usuario'.
+ */
+async function notificarUsuariosActivos(
+  tipo: TipoNotificacion,
+  titulo: string,
+  mensaje: string,
+): Promise<void> {
+  const usuarios = await prisma.usuario.findMany({
+    where: { estado: EstadoUsuario.activo, rol: { nombre: "usuario" } },
+    select: { id: true },
+  });
+
+  if (usuarios.length === 0) return;
+
+  await prisma.notificacion.createMany({
+    data: usuarios.map((u) => ({
+      usuarioId: u.id,
+      tipo,
+      titulo,
+      mensaje,
+    })),
+  });
+}
+
+export async function obtenerResumenAdmin() {
+  const hace30Dias = restarDiasUtc(new Date(), 30);
+
+  const [usuariosActivos, registrosMes, recomendacionesPublicadas, novedadesPublicadas] =
+    await Promise.all([
+      prisma.usuario.count({ where: { estado: EstadoUsuario.activo } }),
+      prisma.registroSueno.count({ where: { creadoEn: { gte: hace30Dias } } }),
+      prisma.recomendacion.count({ where: { estado: EstadoPublicacion.Publicado } }),
+      prisma.novedad.count({ where: { estado: EstadoPublicacion.Publicado } }),
+    ]);
+
+  return {
+    usuarios_activos: usuariosActivos,
+    registros_mes: registrosMes,
+    recomendaciones_publicadas: recomendacionesPublicadas,
+    novedades_publicadas: novedadesPublicadas,
+  };
+}
+
+export async function listarRecomendacionesAdmin() {
+  const lista = await prisma.recomendacion.findMany({
+    orderBy: [{ creadoEn: "desc" }, { id: "desc" }],
+  });
+
+  return lista.map((r) => ({
+    id: r.id,
+    categoria: PRISMA_A_CATEGORIA[r.categoria],
+    titulo: r.titulo,
+    descripcion: r.descripcion,
+    estado: r.estado,
+    fecha_publicacion: r.fechaPublicacion?.toISOString() ?? null,
+    creado_en: r.creadoEn.toISOString(),
+  }));
+}
+
+export async function crearRecomendacionAdmin(autorId: number, datos: RecomendacionAdminInput) {
+  const publicada = datos.estado === "Publicado";
+  const creada = await prisma.recomendacion.create({
+    data: {
+      autorId,
+      categoria: CATEGORIA_A_PRISMA[datos.categoria],
+      titulo: datos.titulo,
+      descripcion: datos.descripcion,
+      estado: datos.estado,
+      fechaPublicacion: publicada ? new Date() : null,
+    },
+  });
+
+  if (publicada && datos.notificar_usuarios) {
+    await notificarUsuariosActivos(
+      TipoNotificacion.recomendacion,
+      "Nueva recomendación disponible",
+      datos.titulo,
+    );
+  }
+
+  return {
+    id: creada.id,
+    categoria: PRISMA_A_CATEGORIA[creada.categoria],
+    titulo: creada.titulo,
+    descripcion: creada.descripcion,
+    estado: creada.estado,
+    fecha_publicacion: creada.fechaPublicacion?.toISOString() ?? null,
+    creado_en: creada.creadoEn.toISOString(),
+  };
+}
+
+export async function actualizarRecomendacionAdmin(id: number, datos: RecomendacionAdminInput) {
+  const previa = await prisma.recomendacion.findUnique({ where: { id } });
+  if (!previa) {
+    throw new AppError(404, "Recomendación no encontrada.");
+  }
+
+  const recienPublicada =
+    datos.estado === "Publicado" && previa.estado !== EstadoPublicacion.Publicado;
+
+  const actualizada = await prisma.recomendacion.update({
+    where: { id },
+    data: {
+      categoria: CATEGORIA_A_PRISMA[datos.categoria],
+      titulo: datos.titulo,
+      descripcion: datos.descripcion,
+      estado: datos.estado,
+      fechaPublicacion:
+        datos.estado === "Publicado" ? (previa.fechaPublicacion ?? new Date()) : null,
+    },
+  });
+
+  if (recienPublicada && datos.notificar_usuarios) {
+    await notificarUsuariosActivos(
+      TipoNotificacion.recomendacion,
+      "Nueva recomendación disponible",
+      datos.titulo,
+    );
+  }
+
+  return {
+    id: actualizada.id,
+    categoria: PRISMA_A_CATEGORIA[actualizada.categoria],
+    titulo: actualizada.titulo,
+    descripcion: actualizada.descripcion,
+    estado: actualizada.estado,
+    fecha_publicacion: actualizada.fechaPublicacion?.toISOString() ?? null,
+    creado_en: actualizada.creadoEn.toISOString(),
+  };
+}
+
+export async function eliminarRecomendacionAdmin(id: number): Promise<void> {
+  const res = await prisma.recomendacion.deleteMany({ where: { id } });
+  if (res.count === 0) {
+    throw new AppError(404, "Recomendación no encontrada.");
+  }
+}
+
+export async function listarNovedadesAdmin() {
+  const lista = await prisma.novedad.findMany({
+    orderBy: [{ creadoEn: "desc" }, { id: "desc" }],
+  });
+
+  return lista.map((n) => ({
+    id: n.id,
+    titulo: n.titulo,
+    descripcion: n.descripcion,
+    estado: n.estado,
+    fecha_publicacion: n.fechaPublicacion?.toISOString() ?? null,
+    creado_en: n.creadoEn.toISOString(),
+  }));
+}
+
+export async function crearNovedadAdmin(autorId: number, datos: NovedadAdminInput) {
+  const publicada = datos.estado === "Publicado";
+  const creada = await prisma.novedad.create({
+    data: {
+      autorId,
+      titulo: datos.titulo,
+      descripcion: datos.descripcion,
+      estado: datos.estado,
+      fechaPublicacion: publicada ? new Date() : null,
+    },
+  });
+
+  if (publicada && datos.notificar_usuarios) {
+    await notificarUsuariosActivos(
+      TipoNotificacion.novedad,
+      "Nueva novedad publicada",
+      datos.titulo,
+    );
+  }
+
+  return {
+    id: creada.id,
+    titulo: creada.titulo,
+    descripcion: creada.descripcion,
+    estado: creada.estado,
+    fecha_publicacion: creada.fechaPublicacion?.toISOString() ?? null,
+    creado_en: creada.creadoEn.toISOString(),
+  };
+}
+
+export async function actualizarNovedadAdmin(id: number, datos: NovedadAdminInput) {
+  const previa = await prisma.novedad.findUnique({ where: { id } });
+  if (!previa) {
+    throw new AppError(404, "Novedad no encontrada.");
+  }
+
+  const recienPublicada =
+    datos.estado === "Publicado" && previa.estado !== EstadoPublicacion.Publicado;
+
+  const actualizada = await prisma.novedad.update({
+    where: { id },
+    data: {
+      titulo: datos.titulo,
+      descripcion: datos.descripcion,
+      estado: datos.estado,
+      fechaPublicacion:
+        datos.estado === "Publicado" ? (previa.fechaPublicacion ?? new Date()) : null,
+    },
+  });
+
+  if (recienPublicada && datos.notificar_usuarios) {
+    await notificarUsuariosActivos(
+      TipoNotificacion.novedad,
+      "Nueva novedad publicada",
+      datos.titulo,
+    );
+  }
+
+  return {
+    id: actualizada.id,
+    titulo: actualizada.titulo,
+    descripcion: actualizada.descripcion,
+    estado: actualizada.estado,
+    fecha_publicacion: actualizada.fechaPublicacion?.toISOString() ?? null,
+    creado_en: actualizada.creadoEn.toISOString(),
+  };
+}
+
+export async function eliminarNovedadAdmin(id: number): Promise<void> {
+  const res = await prisma.novedad.deleteMany({ where: { id } });
+  if (res.count === 0) {
+    throw new AppError(404, "Novedad no encontrada.");
+  }
+}

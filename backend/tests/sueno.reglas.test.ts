@@ -9,6 +9,8 @@ import {
 } from "../src/modules/sueno/sueno.reglas.js";
 import { registroSuenoSchema } from "../src/modules/sueno/sueno.schema.js";
 import { metaSuenoSchema } from "../src/modules/perfil/perfil.schema.js";
+import { alarmaSchema } from "../src/modules/alarmas/alarmas.schema.js";
+import { hashSha256 } from "../src/lib/crypto.js";
 
 describe("Reglas de negocio de sueño y validaciones Zod", () => {
   it("calcula duración cuando la sesión cruza la medianoche (CP-06)", () => {
@@ -56,5 +58,18 @@ describe("Reglas de negocio de sueño y validaciones Zod", () => {
     assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 3 }).success, false);
     assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 14 }).success, false);
     assert.equal(metaSuenoSchema.safeParse({ horas_objetivo: 8 }).success, true);
+  });
+
+  it("valida esquema de alarmas con días por defecto (CP-10)", () => {
+    const parsed = alarmaSchema.parse({ hora: "06:30", etiqueta: "Despertar" });
+    assert.equal(parsed.dias_repeticion, "Todos los días");
+    assert.equal(alarmaSchema.safeParse({ hora: "99:00", etiqueta: "X" }).success, false);
+  });
+
+  it("genera hash SHA-256 determinista para tokens de recuperación (RN-08)", () => {
+    const h1 = hashSha256("token-demo");
+    const h2 = hashSha256("token-demo");
+    assert.equal(h1.length, 64);
+    assert.equal(h1, h2);
   });
 });

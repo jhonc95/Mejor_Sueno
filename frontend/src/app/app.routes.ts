@@ -3,7 +3,7 @@ import { adminGuard, authGuard, guestGuard } from './core/auth.guards';
 import { NavLayoutComponent } from './shared/nav-layout.component';
 
 export const routes: Routes = [
-  // Rutas públicas (solo visitantes sin sesión)
+  // Rutas públicas
   {
     path: '',
     pathMatch: 'full',
@@ -29,8 +29,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/forgot-password.component').then((m) => m.ForgotPasswordComponent),
   },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password.component').then((m) => m.ResetPasswordComponent),
+  },
 
-  // Rutas privadas dentro del layout compartido (menú único)
+  // Rutas privadas dentro del layout compartido
   {
     path: '',
     component: NavLayoutComponent,
@@ -40,11 +45,6 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-      },
-      {
-        path: 'perfil',
-        loadComponent: () =>
-          import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
       },
       {
         path: 'registro',
@@ -61,52 +61,65 @@ export const routes: Routes = [
       {
         path: 'alarmas',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Alarmas',
-          sprint: 'Sprint 3',
-          descripcion: 'Creación, edición, activación y eliminación de alarmas persistidas en PostgreSQL.',
-        },
+          import('./features/alarmas/alarmas.component').then((m) => m.AlarmasComponent),
+      },
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('./features/perfil/perfil.component').then((m) => m.PerfilComponent),
       },
       {
         path: 'notificaciones',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Notificaciones',
-          sprint: 'Sprint 3',
-          descripcion: 'Centro de alertas de metas, recomendaciones y novedades con lectura persistente.',
-        },
+          import('./features/notificaciones/notificaciones.component').then(
+            (m) => m.NotificacionesComponent,
+          ),
       },
       {
         path: 'recomendaciones',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Recomendaciones',
-          sprint: 'Sprint 3',
-          descripcion: 'Consejos publicados de higiene del sueño con filtro por categoría.',
-        },
+          import('./features/recomendaciones/recomendaciones.component').then(
+            (m) => m.RecomendacionesComponent,
+          ),
       },
       {
         path: 'novedades',
         loadComponent: () =>
-          import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
-        data: {
-          titulo: 'Novedades',
-          sprint: 'Sprint 3',
-          descripcion: 'Actualizaciones y avisos generales publicados por el administrador.',
-        },
+          import('./features/novedades/novedades.component').then((m) => m.NovedadesComponent),
       },
+
+      // Panel administrativo (rol admin)
       {
         path: 'admin',
         canActivate: [adminGuard],
         loadComponent: () =>
+          import('./features/admin/admin-panel.component').then((m) => m.AdminPanelComponent),
+      },
+      {
+        path: 'admin/recomendaciones',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/admin-recomendaciones.component').then(
+            (m) => m.AdminRecomendacionesComponent,
+          ),
+      },
+      {
+        path: 'admin/novedades',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/admin-novedades.component').then(
+            (m) => m.AdminNovedadesComponent,
+          ),
+      },
+      {
+        path: 'admin/usuarios',
+        canActivate: [adminGuard],
+        loadComponent: () =>
           import('./shared/modulo-pendiente.component').then((m) => m.ModuloPendienteComponent),
         data: {
-          titulo: 'Panel administrativo',
-          sprint: 'Sprints 3–4',
-          descripcion: 'Gestión CRUD de recomendaciones, novedades y cuentas de usuario.',
+          titulo: 'Gestión de usuarios',
+          sprint: 'Sprint 4',
+          descripcion: 'Búsqueda de usuarios, activación/inactivación de cuentas y cambio de roles.',
         },
       },
     ],

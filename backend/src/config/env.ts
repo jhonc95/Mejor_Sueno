@@ -9,6 +9,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, "JWT_SECRET debe tener al menos 16 caracteres"),
   JWT_EXPIRES_IN: z.string().default("24h"),
   COOKIE_NAME: z.string().default("ms_token"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().default("Mejor Sueño <no-reply@mejorsueno.local>"),
 });
 
 // Valores por defecto solo para desarrollo/pruebas cuando aún no existe .env
@@ -24,6 +29,11 @@ const parsed = envSchema.safeParse({
     "clave_desarrollo_local_reemplazar_en_produccion_2026",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN,
   COOKIE_NAME: process.env.COOKIE_NAME,
+  SMTP_HOST: process.env.SMTP_HOST || undefined,
+  SMTP_PORT: process.env.SMTP_PORT || undefined,
+  SMTP_USER: process.env.SMTP_USER || undefined,
+  SMTP_PASS: process.env.SMTP_PASS || undefined,
+  SMTP_FROM: process.env.SMTP_FROM || undefined,
 });
 
 if (!parsed.success) {

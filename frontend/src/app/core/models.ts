@@ -70,3 +70,54 @@ export function clasePuntoCalidad(calidad: CalidadSueno): 'exito' | 'advertencia
   if (calidad === 'Regular') return 'advertencia';
   return 'error';
 }
+
+export interface Alarma {
+  id: number;
+  hora: string;
+  etiqueta: string;
+  dias_repeticion: string;
+  activa: boolean;
+}
+
+export interface Notificacion {
+  id: number;
+  tipo: string;
+  titulo: string;
+  mensaje: string;
+  leida: boolean;
+  creado_en: string;
+}
+
+export type CategoriaRecomendacion = 'Hábito' | 'Rutina' | 'Entorno';
+export type EstadoPublicacion = 'Borrador' | 'Publicado';
+
+export interface Recomendacion {
+  id: number;
+  categoria: CategoriaRecomendacion;
+  titulo: string;
+  descripcion: string;
+  estado: EstadoPublicacion;
+  fecha_publicacion: string | null;
+}
+
+export interface Novedad {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  estado: EstadoPublicacion;
+  fecha_publicacion: string | null;
+}
+
+export interface ResumenAdmin {
+  usuarios_activos: number;
+  registros_mes: number;
+  recomendaciones_publicadas: number;
+  novedades_publicadas: number;
+}
+
+export function formatearHora12(hhmm: string): string {
+  const [hh, mm] = hhmm.split(':').map(Number);
+  const sufijo = hh >= 12 ? 'PM' : 'AM';
+  const hora12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${hora12}:${String(mm).padStart(2, '0')} ${sufijo}`;
+}

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -19,6 +20,10 @@ import { RouterLink } from '@angular/router';
       <h1>Recuperar contraseña</h1>
       <p class="subtitulo">Ingresa tu correo y te enviaremos instrucciones</p>
 
+      @if (error()) {
+        <p class="alerta-error" role="alert">{{ error() }}</p>
+      }
+
       <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
         <div class="campo" [class.con-error]="correoInvalido()">
           <label for="recuperar-correo">Correo electrónico</label>
@@ -33,12 +38,12 @@ import { RouterLink } from '@angular/router';
           <span class="mensaje-error">Ingresa tu correo electrónico registrado.</span>
         </div>
 
-        <button class="btn btn-primario" type="submit">Enviar instrucciones</button>
+        <button class="btn btn-primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando...' : 'Enviar instrucciones' }}
+        </button>
 
-        @if (enviado()) {
-          <p class="confirmacion-envio" role="status">
-            Si el correo está registrado, recibirás instrucciones cuando el servicio SMTP esté activo (Sprint 3).
-          </p>
+        @if (mensajeOk()) {
+          <p class="confirmacion-envio" role="status">{{ mensajeOk() }}</p>
         }
       </form>
 
@@ -48,7 +53,11 @@ import { RouterLink } from '@angular/router';
 })
 export class ForgotPasswordComponent {
   private readonly fb = inject(NonNullableFormBuilder);
-  protected readonly enviado = signal(false);
+  private readonly auth = inject(AuthService);
+
+  protected readonly enviando = signal(false);
+  protected readonly mensajeOk = signal('');
+  protected readonly error = signal('');
 
   protected readonly form = this.fb.group({
     correo: ['', [Validators.required, Validators.email]],
@@ -59,12 +68,23 @@ export class ForgotPasswordComponent {
     return c.invalid && (c.touched || c.dirty);
   }
 
-  protected enviar(): void {
+  protected async enviar(): Promise<void> {
+    this.error.set('');
+    this.mensajeOk.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.enviado.set(true);
-    this.form.reset();
+
+    this.enviando.set(true);
+    try {
+      const msg = await this.auth.solicitarRecuperacion(this.form.controls.correo.value);
+      this.mensajeOk.set(msg);
+      this.form.reset();
+    } catch (err) {
+      this.error.set(this.auth.extraerMensajeError(err, 'No se pudo procesar la solicitud.'));
+    } finally {
+      this.enviando.set(false);
+    }
   }
 }

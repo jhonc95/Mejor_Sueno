@@ -82,6 +82,24 @@ export class AuthService {
     this._usuario.set(usuario);
   }
 
+  async solicitarRecuperacion(correo: string): Promise<string> {
+    const resp = await firstValueFrom(
+      this.http.post<RespuestaApi<null>>('/api/auth/recuperar', { correo }),
+    );
+    return resp.mensaje;
+  }
+
+  async restablecerContrasena(payload: {
+    token: string;
+    nueva_contrasena: string;
+    confirmar_contrasena: string;
+  }): Promise<string> {
+    const resp = await firstValueFrom(
+      this.http.post<RespuestaApi<null>>('/api/auth/restablecer', payload),
+    );
+    return resp.mensaje;
+  }
+
   extraerMensajeError(err: unknown, respaldo = 'No se pudo completar la operación.'): string {
     if (err instanceof HttpErrorResponse) {
       const cuerpo = err.error as Partial<RespuestaApi<unknown>> | undefined;

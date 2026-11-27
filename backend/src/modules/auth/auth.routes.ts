@@ -2,11 +2,18 @@ import { Router } from "express";
 import { env } from "../../config/env.js";
 import { opcionesCookieSesion } from "../../lib/jwt.js";
 import { verificarSesion } from "../../middlewares/auth.middleware.js";
-import { loginSchema, registroSchema } from "./auth.schema.js";
+import {
+  loginSchema,
+  recuperarSchema,
+  registroSchema,
+  restablecerSchema,
+} from "./auth.schema.js";
 import {
   iniciarSesion,
   obtenerUsuarioActual,
   registrarUsuario,
+  restablecerContrasena,
+  solicitarRecuperacion,
 } from "./auth.service.js";
 
 export const authRouter = Router();
@@ -54,6 +61,26 @@ authRouter.post("/logout", (_req, res) => {
   res.json({
     ok: true,
     mensaje: "Sesión cerrada correctamente.",
+    datos: null,
+  });
+});
+
+authRouter.post("/recuperar", async (req, res) => {
+  const datos = recuperarSchema.parse(req.body);
+  await solicitarRecuperacion(datos);
+  res.json({
+    ok: true,
+    mensaje: "Si el correo está registrado, enviaremos instrucciones para restablecer tu contraseña.",
+    datos: null,
+  });
+});
+
+authRouter.post("/restablecer", async (req, res) => {
+  const datos = restablecerSchema.parse(req.body);
+  await restablecerContrasena(datos);
+  res.json({
+    ok: true,
+    mensaje: "Contraseña restablecida correctamente. Ya puedes iniciar sesión.",
     datos: null,
   });
 });
